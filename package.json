@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && tsc -p tsconfig.api.json && vite build",
@@ -17,25 +20,25 @@
     "cap:android:test": "scripts/cap-test.sh android"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.0",
-    "@capacitor/core": "^8.6.0",
-    "@capacitor/ios": "^8.6.0",
-    "@vercel/functions": "^3.10.1",
-    "better-auth": "1.7.12",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@vercel/functions": "^3.12.1",
+    "better-auth": "1.7.29",
     "pg": "^8.23.1",
-    "three": "^0.186.1"
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.0",
+    "@capacitor/cli": "^8.6.3",
     "@fontsource/fredoka": "^5.3.0",
     "@fontsource/nunito": "^5.3.0",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
-    "@types/three": "^0.186.0",
+    "@types/three": "^0.187.0",
     "happy-dom": "^21.0.4",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.3.4",
-    "vitest": "^5.0.5"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

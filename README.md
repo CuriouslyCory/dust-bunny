@@ -12,7 +12,7 @@ A three.js roguelike in the browser. You are a dust bunny rolling across a house
 
 ## Local development
 
-Requires Node 22+ and pnpm.
+Requires Node 26 and pnpm.
 
 ```sh
 pnpm install
