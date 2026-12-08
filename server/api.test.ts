@@ -45,7 +45,6 @@ function call(handler: Handler, path: string, init: RequestInit & { cookie?: str
   return handler.fetch(new Request(ORIGIN + path, { ...init, headers }));
 }
 
-/** Signs up a throwaway user and returns its session cookie. */
 async function signUp(name: string): Promise<string> {
   const res = await call(authApi, '/api/auth/sign-up/email', {
     method: 'POST',
@@ -140,7 +139,7 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
   });
 
   it('creates every table Better Auth expects', async () => {
-    await call(authApi, '/api/auth/get-session'); // runs ensureSchema
+    await call(authApi, '/api/auth/get-session');
     const { toBeCreated, toBeAdded } = await getMigrations(authOptions());
     expect(toBeCreated.map((t) => t.table)).toEqual([]);
     expect(toBeAdded.map((t) => t.table)).toEqual([]);
@@ -179,7 +178,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
     const { entry } = (await signed.json()) as { entry: { id: string; verified: boolean } };
     expect(entry.verified).toBe(true);
 
-    // A garbage cookie is just anonymous, not an error.
     const forged = await call(leaderboardApi, '/api/leaderboard', { method: 'POST', cookie: 'better-auth.session_token=forged.value', body: JSON.stringify(submission(`T${RUN}f`)) });
     expect(((await forged.json()) as { entry: { verified: boolean } }).entry.verified).toBe(false);
 
@@ -249,7 +247,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
     const run = (await (await call(leaderboardApi, '/api/leaderboard')).json()) as { entries: Array<{ name: string }> };
     expect(run.entries.some((e) => e.name === `T${RUN}h`)).toBe(false);
 
-    // The body's Area must match the board it is posted to.
     expect((await post('/api/leaderboard?board=city', areaSub(`T${RUN}x`))).status).toBe(400);
     expect((await call(leaderboardApi, '/api/leaderboard?board=moon')).status).toBe(400);
   });
@@ -282,7 +279,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
     expect(ids).not.toContain(lo.entry.id);
     expect(hi.rank).toBe(1);
     expect(anon.rank).toBe(2);
-    // A later, weaker Run ranks where it would sit in that list: under the player's own best.
     const later = (await (await post('/api/leaderboard?board=city', areaSub(`T${RUN}b4`, { area: 'city', maxRadius: huge - 0.75 }), cookie)).json()) as { rank: number };
     expect(later.rank).toBe(3);
   });
@@ -302,7 +298,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
     const first = progress(120, 150, 3, { fast_feet: 1 });
     expect(await put(first)).toMatchObject({ accepted: true, progress: first });
 
-    // Another device with less lifetime progress: rejected, and it gets the stored copy back.
     const stale = progress(500, 100, 9);
     expect(await put(stale)).toMatchObject({ accepted: false, progress: first });
 
@@ -348,11 +343,9 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
     await put(progress(100, 100, 2, {}, hoards));
     expect((await get()).progress).not.toHaveProperty('loadouts');
     const loadouts = { lint: [{ type: 'reclaim', rarity: 2 }, { type: 'reclaim', rarity: 2 }] };
-    // Tucking in changes no counter: a tie, stored like spending.
     expect(await put({ ...progress(100, 100, 2, {}, hoards), loadouts })).toMatchObject({ accepted: true, progress: { loadouts } });
     // An older bundle (no loadouts) keeps them.
     expect((await put(progress(120, 130, 3, {}, hoards))).progress.loadouts).toEqual(loadouts);
-    // Emptied on a device: stored empty.
     expect((await put({ ...progress(120, 130, 3, {}, hoards), loadouts: {} })).progress.loadouts).toEqual({});
     const bad = await call(progressApi, '/api/progress', { method: 'PUT', cookie, body: JSON.stringify({ ...progress(120, 130, 3), loadouts: { lint: [{ type: 'arc', rarity: 1 }] } }) });
     expect(bad.status).toBe(400);
@@ -387,12 +380,10 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
     it('stores, returns, takes and refuses a stale lease', async () => {
       const cookie = await signUp(`Sr${RUN}`);
       expect(await getRun(cookie)).toBeNull();
-      // Pause on device A.
       const put = await send(cookie, 'PUT', { runKey: 'run-1', lease: 'a1', snapshot: runSnapshot('run-1') });
       expect(put.status).toBe(200);
       expect(await put.json()).toEqual({ stored: true, replaced: null, credits: [] });
       expect(await getRun(cookie)).toMatchObject({ runKey: 'run-1', lease: 'a1', version: SNAPSHOT_VERSION, snapshot: runSnapshot('run-1') });
-      // Pausing again under the same lease just stores it.
       expect((await send(cookie, 'PUT', { runKey: 'run-1', lease: 'a1', snapshot: runSnapshot('run-1', { savedAt: 2 }) })).status).toBe(200);
       // Device B resumes it: the snapshot comes back, the row stays with B's lease and no snapshot.
       const take = await send(cookie, 'POST', { runKey: 'run-1', lease: 'a1', newLease: 'b1' });
@@ -411,7 +402,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
       // B pauses with a take it never heard back from (prevLease): accepted, and the lease is B's new one.
       expect((await send(cookie, 'PUT', { runKey: 'run-1', lease: 'b2', prevLease: 'b1', snapshot: runSnapshot('run-1') })).status).toBe(200);
       expect((await getRun(cookie))?.lease).toBe('b2');
-      // Ending the Run deletes the row, only for the lease that holds it.
       expect(await (await send(cookie, 'DELETE', { runKey: 'run-1', lease: 'a1' })).json()).toMatchObject({ deleted: false });
       expect(await (await send(cookie, 'DELETE', { runKey: 'run-1', lease: 'b2' })).json()).toMatchObject({ deleted: true, snapshot: { runKey: 'run-1' } });
       expect(await getRun(cookie)).toBeNull();
@@ -505,7 +495,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
       return { status: res.status, body: (await res.json()) as { credit?: RunCredit; created?: boolean; error?: string } };
     };
     const listed = async (cookie: string, limit?: number) => ((await (await send(cookie, 'GET', undefined, limit === undefined ? undefined : `/api/run-credit?limit=${limit}`)).json()) as { credits: RunCredit[] }).credits;
-    /** A snapshot whose stats crediting can read. */
     const snap = (runKey: string) => runSnapshot(runKey, { stats: { ...stats, seed: 'saved', timeSec: 30 } });
 
     it('requires a session', async () => {
@@ -516,7 +505,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
     it('credits the holder once, marks the row ended, and gives every later claim the same row', async () => {
       const cookie = await signUp(`Rc${RUN}`);
       await savedRun(cookie, 'PUT', { runKey: 'run-1', lease: 'a1', snapshot: snap('run-1') });
-      // Another device holds it: refused, nothing written.
       const other = await claimed(cookie, { runKey: 'run-1', lease: 'b1' });
       expect(other.status).toBe(409);
       expect(other.body.error).toBe('carried_on');
@@ -595,7 +583,7 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
       const [{ n }] = await query<{ n: string }>(`SELECT count(*) AS n FROM run_credits WHERE user_id = $1`, [userId]);
       expect(Number(n)).toBe(CREDIT_KEEP);
       const keys = (await query<{ run_key: string }>(`SELECT run_key FROM run_credits WHERE user_id = $1 ORDER BY id`, [userId])).map((r) => r.run_key);
-      expect(keys[0]).toBe('seed-2'); // `first` and `seed-1`, the two oldest, went
+      expect(keys[0]).toBe('seed-2');
       expect(keys.at(-1)).toBe('newest');
       expect((await listed(cookie)).map((c) => c.runKey)[0]).toBe('newest');
     });
@@ -634,7 +622,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
       expect(claim.status).toBe(200);
       expect(claim.body.created).toBe(false);
       expect(claim.body.credit).toEqual(ledger.credits[0]);
-      // Storing the same Run again under the same lease (a second pause) credits nothing.
       const again = (await (await savedRun(cookie, 'PUT', { runKey: 'run-c', lease: 'c1', snapshot: snap('run-c'), ledger: true })).json()) as { credits: unknown[] };
       expect(again.credits).toEqual([]);
     });
@@ -643,7 +630,6 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
       const cookie = await signUp(`Ru${RUN}`);
       const universe = { maxRadius: SCORE_TIER_MIN_RADII[SCORE_TIER_MIN_RADII.length - 1]! * 1.5, debrisAbsorbed: 3_000_000, tierReached: SCORE_TIER_MIN_RADII.length, area: 'universe', universeCleared: true,
         areas: [{ area: 'galaxy', radiusIn: 9.461e19, maxRadius: 2.9e20, debrisAbsorbed: 5000, cleared: true }, { area: 'universe', radiusIn: 9.461e24, maxRadius: 2.9e25, debrisAbsorbed: 7000, cleared: true }] };
-      // The holder's claim keeps every number.
       const won = await claimed(cookie, { runKey: 'big', lease: 'u1', reason: 'victory', stats: universe });
       expect(won.status).toBe(200);
       expect(won.body.credit!.stats).toEqual(universe);
@@ -651,17 +637,14 @@ describe.skipIf(!DB)('API integration (TEST_DATABASE_URL)', () => {
       await savedRun(cookie, 'PUT', { runKey: 'big-2', lease: 'u2', snapshot: runSnapshot('big-2', { stats: { ...universe, seed: 'saved', timeSec: 9000 } }) });
       const res = (await (await savedRun(cookie, 'PUT', { runKey: 'next', lease: 'u3', snapshot: snap('next'), ledger: true })).json()) as { credits: RunCredit[] };
       expect(res.credits[0]).toMatchObject({ runKey: 'big-2', reason: 'quit', stats: universe });
-      // Past the bound is still garbage.
       expect((await send(cookie, 'POST', { runKey: 'absurd', lease: 'x', reason: 'died', stats: { ...stats, maxRadius: CREDIT_STATS_BOUNDS.radius * 10 } })).status).toBe(400);
     });
 
     it('salvages a stored copy whose stats do not read whole, falling back to zeros only for nothing at all', async () => {
       const cookie = await signUp(`Rs${RUN}`);
-      // A snapshot whose maxRadius is broken but whose other numbers are fine.
       await savedRun(cookie, 'PUT', { runKey: 'odd', lease: 'o1', snapshot: runSnapshot('odd', { stats: { seed: 's', timeSec: 1, maxRadius: 'big', debrisAbsorbed: 77, tierReached: 3, characterId: 'zap' } }) });
       let res = (await (await savedRun(cookie, 'PUT', { runKey: 'odd-2', lease: 'o2', snapshot: runSnapshot('odd-2', { stats: { seed: 'none' } }), ledger: true })).json()) as { credits: RunCredit[] };
       expect(res.credits[0]).toMatchObject({ runKey: 'odd', stats: { maxRadius: 0, debrisAbsorbed: 77, tierReached: 3, characterId: 'zap' } });
-      // No stats at all: zeros, but still credited.
       res = (await (await savedRun(cookie, 'PUT', { runKey: 'odd-3', lease: 'o3', snapshot: snap('odd-3'), ledger: true })).json()) as { credits: RunCredit[] };
       expect(res.credits[0]).toMatchObject({ runKey: 'odd-2', stats: { maxRadius: 0, debrisAbsorbed: 0, tierReached: 0 } });
     });

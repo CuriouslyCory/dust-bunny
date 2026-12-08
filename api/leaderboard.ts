@@ -62,16 +62,11 @@ import { ensureSchema, query } from '../server/db.js';
 import { errorResponse, HttpError, json, readJson, withAppCors } from '../server/http.js';
 
 const MAX_BODY_BYTES = 2048;
-/**
- * Accepted submissions per window and table (checked against the table, so it holds across instances):
- * per IP for anonymous posts, per account for signed-in ones, which post every Run automatically.
- */
 const RATE_LIMIT = {
   anonymous: { run: 6, area: 9 },
   account: { run: 30, area: 30 },
   windowSec: 600,
 };
-/** Best-effort per-instance burst limit on all POSTs (including rejected ones). One Run posts up to four entries. */
 const BURST_LIMIT = { max: 12, windowMs: 60_000 };
 
 const burst = new Map<string, number[]>();
@@ -86,23 +81,17 @@ interface Row {
   duration_ms: number;
   difficulty: string | null;
   verified: boolean;
-  /** jsonb [{ type, rarity }] (or [{ type, grade }] from before rarities), NULL for entries from clients before Keepsakes. */
   loadout: unknown;
   created_at: string | Date;
-  // Run board
   tier_reached?: number;
   victory?: boolean;
-  /** NULL for entries from clients before Act 9. */
   universes?: number | null;
-  // Area boards
   area?: string;
   radius_in?: number;
 }
 
 function common(r: Row) {
   const character = isLeaderboardCharacter(r.character) ? r.character : ('lint' as const);
-  // `grade` (rarity × 2, on the old 1–10 scale) keeps tabs still running the bundle from before
-  // rarities, which read `grade`, from crashing on new entries. Drop it once those have reloaded.
   const loadout = r.loadout == null ? null : parseLoadout(character, r.loadout)?.map((k) => ({ ...k, grade: k.rarity * 2 }));
   return {
     id: String(r.id),
@@ -138,7 +127,6 @@ interface BoardSql {
   table: 'leaderboard_scores' | 'area_scores';
   columns: string;
   toEntry(r: Row): AnyLeaderboardEntry;
-  /** WHERE clause selecting this board's rows (params start at $1) and its params. */
   scope: { sql: string; params: unknown[] };
 }
 
@@ -147,11 +135,6 @@ function boardSql(board: BoardId): BoardSql {
   return { table: 'area_scores', columns: AREA_COLUMNS, toEntry: toAreaEntry, scope: { sql: 'area = $1', params: [board] } };
 }
 
-/**
- * The listed entries: every anonymous row, plus each signed-in player's best. Two halves so each can
- * use its index (score for anonymous rows, user_id + score for players). `limit` caps the anonymous
- * half, which is all a top-N needs from it.
- */
 const listed = (table: string, where: string, limit = '') =>
   `(SELECT * FROM ${table} WHERE ${where} AND user_id IS NULL ORDER BY score DESC, id ASC ${limit})
    UNION ALL
@@ -217,7 +200,6 @@ async function checkRateLimit(table: BoardSql['table'], ipHash: string, userId: 
   }
 }
 
-/** Where `entry` places among the board's listed entries (1-based), as if it were listed itself. */
 async function rankOf(b: BoardSql, entry: AnyLeaderboardEntry): Promise<number | null> {
   const n = b.scope.params.length;
   const [row] = await query<{ rank: number }>(
@@ -228,10 +210,8 @@ async function rankOf(b: BoardSql, entry: AnyLeaderboardEntry): Promise<number |
   return row?.rank ?? null;
 }
 
-/** The jsonb value for a validated Loadout (NULL when an older client sent none). */
 const loadoutJson = (l: unknown[] | undefined): string | null => (l ? JSON.stringify(l) : null);
 
-/** A submission validated for its board, as the INSERT's column list and values. */
 function prepareInsert(board: BoardId, body: unknown): { columns: string[]; values: unknown[]; runId?: string; nameCensored: boolean } {
   if (board === 'run') {
     const r = validateSubmission(body);
@@ -270,7 +250,6 @@ async function submit(request: Request, url: URL): Promise<Response> {
   const ins = prepareInsert(board, await readJson(request, MAX_BODY_BYTES));
 
   await ensureSchema();
-  // An auth problem must not cost anyone their score: post it anonymously instead.
   const user = await sessionUser(request).catch((err: unknown) => {
     console.error('[leaderboard] session lookup failed', err);
     return null;
@@ -288,7 +267,6 @@ async function submit(request: Request, url: URL): Promise<Response> {
       `INSERT INTO ${b.table} (${columns.join(', ')}) VALUES (${placeholders}) ON CONFLICT ${conflict} DO NOTHING RETURNING ${b.columns}`,
       values,
     );
-    // Lost a race with a concurrent post of the same Run.
     row ??= ins.runId ? await findRun(b, ins.runId) : undefined;
   }
   if (!row) throw new HttpError(500, 'server_error', 'The score was not stored.');
@@ -306,7 +284,6 @@ export default withAppCors(
         if (request.method === 'POST') return await submit(request, url);
         return json(405, { error: 'method_not_allowed', message: 'Use GET or POST.' }, { Allow: 'GET, POST' });
       } catch (err) {
-        // DB/network failures become 503 "unavailable", so the client falls back to local scores.
         return errorResponse(err, 'leaderboard');
       }
     },

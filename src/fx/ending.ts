@@ -154,7 +154,6 @@ void main() {
   gl_FragColor = vec4(vColor * a * a * vAlpha, 1.0); // additive
 }`;
 
-// ── The planet ───────────────────────────────────────────────────────────────
 
 const PLANET_VERT = /* glsl */ `
 varying vec3 vObj;
@@ -254,7 +253,6 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-// ── The biped ────────────────────────────────────────────────────────────────
 
 /** Joint angles (radians, about x unless named) and hip height of the biped. */
 interface Pose {
@@ -410,7 +408,6 @@ class Biped {
   }
 }
 
-// ── The scene ────────────────────────────────────────────────────────────────
 
 const SPACE_BG = new Color('#030208');
 const SHORE = {

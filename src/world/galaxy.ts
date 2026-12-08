@@ -1,32 +1,3 @@
-/**
- * The Galaxy (Act 8), in Galaxy units (1 = 100 ly, `AREAS.galaxy.unit`): the galactic disc seen
- * from above, flat, with Sagittarius A* at the centre of the map. Pure data, same shape as a house
- * floor (HouseLayout); the map does not wrap. The exit (`layout.exit`) is the intergalactic gate: a
- * strip of the north bound out of the halo, north-west of the core, barred by the
- * `intergalactic_gate` obstacle until Sagittarius A* is absorbed; it leads to the Universe.
- *
- * Zones are painted on a coarse grid (`cell` units per cell, merged into rects) by distance from
- * the centre and by `armPhase`, a logarithmic spiral (`pitch`) of four arms: two major arms
- * leaving the ends of the bar and two minor arms between them that only start `minorFrom` units
- * out (so the inner disc has two arms and the outer disc four). Zones: `galactic_core` (the bulge
- * round Sagittarius A*), the `bar` through it (at a seeded angle), the spiral arms (`inner_arms`
- * within `innerArms` of the centre, `outer_arms` beyond) with the dark `dust_lanes` between them,
- * and the thin stellar `halo` past the disc's edge (`disc`) out to the corners. The map's edge is
- * the bounds; no walls. `armDensity` is the same spiral as a smooth 0..1 (the painted floor,
- * src/world/galaxyTextures.ts, and the starfield, src/fx/galaxy.ts, follow it).
- *
- * The Bunny arrives out in an arm (`spawnDistance` from the centre, past the minor arms' fade-in:
- * the arm crossing nearest due south, so the core is up the screen). `layout.debrisPlacements` puts a rogue planet
- * (`free_floating_planet`, its own narrator line) and a sock (`space_sock`) a few units from the
- * spawn, on screen at arrival, and `coreClusters` star clusters (`star_cluster`: they stun
- * Sagittarius A*) round the bulge and along the bar. `layout.routes` carries orbits round the core
- * (kind 'orbit', closed polylines, first point repeated last) for Hazards that ride them (Globular
- * Clusters). The spawner fills the rest from src/data/galaxyDebris.ts.
- *
- * Size: at arrival (r 0.85, camera 32 × r) the view reaches ≈21 units, so the spawn's arm, the
- * dust lane beside it and the two one-offs are in view; at the end of the Act (r ≈ 4.5, Tier 19)
- * ≈120, a third of the map, with the core's glow up the screen.
- */
 import { rect, rectContains } from '../core/math';
 import { Rng } from '../core/rng';
 import type { DebrisPlacement, ExitDoor, FloorMaterialId, GalaxyZoneType, HouseLayout, MapRoute, Obstacle } from './types';
@@ -185,7 +156,6 @@ export function generateGalaxy(seed: number | string): HouseLayout {
   const spawn = { x: Math.round((cx + Math.cos(spawnAngle) * G.spawnDistance) * 100) / 100, z: Math.round((cz + Math.sin(spawnAngle) * G.spawnDistance) * 100) / 100, roomId: '' };
   spawn.roomId = rooms.find((r) => rectContains(r.rect, spawn.x, spawn.z))!.id;
 
-  // ── Placements ──
   const prng = root.fork('galaxy:placements');
   const debrisPlacements: DebrisPlacement[] = [];
   const placed: Array<{ x: number; z: number }> = [];
@@ -223,7 +193,6 @@ export function generateGalaxy(seed: number | string): HouseLayout {
     n++;
   }
 
-  // ── Orbits round the core: closed polylines ──
   const routes: MapRoute[] = G.orbits.map((r, i) => {
     const points = [];
     for (let k = 0; k <= G.ringSegments; k++) {
@@ -233,7 +202,6 @@ export function generateGalaxy(seed: number | string): HouseLayout {
     return { id: `orbit${i}`, kind: 'orbit', points, width: G.laneWidth };
   });
 
-  // ── The exit: the intergalactic gate, a strip of the north bound north-west of the core ──
   const exit: ExitDoor = (() => {
     const erng = root.fork('galaxy:exit');
     const ex = Math.round(cx - erng.range(G.exitWest[0], G.exitWest[1]));

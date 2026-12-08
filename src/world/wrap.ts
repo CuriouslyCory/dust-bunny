@@ -1,13 +1,3 @@
-/**
- * East–west wrap-around for maps with `layout.wrapX` (the Globe). Pure maths, no three.js.
- *
- * World x is unbounded on a wrapping map: the Bunny, Debris, Hazards and Pickups keep continuous
- * coordinates as the Bunny circles the planet, so distances between them need no wrapping and the
- * camera never jumps. Everything static (rooms, obstacles, routes, the exit) is stored once in the
- * canonical strip [bounds.minX, bounds.maxX); lookups go through `canonicalX`. Things far behind
- * the Bunny are moved a lap (`wrapWidth`) so they stay within half a lap of it (Run's `wrap`
- * System), and the view draws the static world at the copies around the camera (`wrapCopies`).
- */
 import type { HouseLayout } from './types';
 
 /** Width of one lap (the map's east–west extent), or 0 if the map does not wrap. */

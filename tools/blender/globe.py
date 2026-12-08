@@ -27,9 +27,7 @@ SCALE_NOTE = "Globe scale: 1 unit = 10 km, load at scale 0.01."
 TAU = 2 * math.pi
 
 
-# --------------------------------------------------------------------------
 # Shared helpers
-# --------------------------------------------------------------------------
 
 def _solar(p, cx, cy, z, w, d, nx, ny, t=1.6, stripes=True):
     """Flat solar panel centred on (cx, cy, z): a light frame (w along X,
@@ -106,9 +104,7 @@ def _shard(p, center, size, mat, rot):
     p.box(size, center, mat, rot=rot)
 
 
-# --------------------------------------------------------------------------
 # Hazards (orbit: the planet's last machines)
-# --------------------------------------------------------------------------
 
 def debris_satellite():
     HC = 34.0
@@ -615,9 +611,7 @@ def mini_sweeper():
     return m
 
 
-# --------------------------------------------------------------------------
 # Debris props (absorbable)
-# --------------------------------------------------------------------------
 
 def island():
     m = Model("island",

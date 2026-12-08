@@ -26,9 +26,7 @@ DOCS_DIR = os.path.join(REPO, "docs")
 SMOOTH_ANGLE = math.radians(40)
 
 
-# --------------------------------------------------------------------------
 # Scene / materials
-# --------------------------------------------------------------------------
 
 def reset_scene():
     for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials,
@@ -307,9 +305,7 @@ def polar(angle_deg, radius, z=0.0):
     return (radius * math.sin(a), -radius * math.cos(a), z)
 
 
-# --------------------------------------------------------------------------
 # Parts: one mesh object each, built in model space
-# --------------------------------------------------------------------------
 
 def _matrix(center=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
     rot = Euler(tuple(math.radians(r) for r in rot), "XYZ")
@@ -551,9 +547,7 @@ class Model:
         return root, objs
 
 
-# --------------------------------------------------------------------------
 # Export + stats
-# --------------------------------------------------------------------------
 
 def bl_to_gltf(v):
     """Blender (x, y, z) -> glTF/three.js (x, y, z) with +Y up."""

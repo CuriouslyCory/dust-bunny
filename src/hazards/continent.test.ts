@@ -1,4 +1,3 @@
-/** This Area's own Hazard behaviour. The contract every Area keeps (units, sizes, spawn tables, director, boss arrival) is checked over AREA_ORDER in areaContract.test.ts. */
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../core/events';
 import { rect } from '../core/math';
@@ -26,7 +25,6 @@ import type { UprightVacuum } from './uprightVacuum';
 
 const ratio = 0.7;
 
-/** A Run in the Continent (placeholder map, 200 × 150 units of 10 km); the Bunny arrives at 0.85 units. */
 const makeRun = (seed = 'continent-hazards') => {
   const events = new EventBus();
   const run = new Run(events, { seed, characterId: 'lint', area: 'continent' });
@@ -50,7 +48,6 @@ function moveToOpen(run: Run, clear = 14): { x: number; z: number } {
   return p;
 }
 
-/** The first mountain-range obstacle on the map (the placeholder's massifs in the mountain belt). */
 function mountain(house: HouseLayout): Obstacle {
   const o = house.obstacles.find((ob) => isMountainRange(house, ob));
   if (!o) throw new Error('no mountain range');

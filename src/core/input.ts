@@ -62,7 +62,6 @@ export class CompositeInput implements InputSource {
   }
 }
 
-/** Converts a screen-relative vector (right, up) to world XZ for a camera with the given yaw. */
 export function screenToWorld(right: number, up: number, cameraYaw: number): Vec2 {
   // Camera sits at target + (sin(yaw), cos(yaw)) * dist, looking back at the target.
   const fx = -Math.sin(cameraYaw);
@@ -171,7 +170,7 @@ export class PointerSteerInput implements InputSource {
   }
 
   private onDown = (e: PointerEvent): void => {
-    if (e.pointerType === 'touch') return; // touch gets its own joystick source
+    if (e.pointerType === 'touch') return;
     if (e.button === 2) {
       e.preventDefault();
       this.setRight(true);
@@ -213,7 +212,6 @@ export class PointerSteerInput implements InputSource {
     const d = Math.hypot(dx, dz);
     const dead = o.radius * 0.5;
     if (d < dead) return none;
-    // Full speed beyond ~3 radii from the Bunny, proportional inside.
     const mag = Math.min(1, (d - dead) / (o.radius * 2.5));
     return { moveX: (dx / d) * mag, moveZ: (dz / d) * mag, dash: false, ability, abilityHeld };
   }

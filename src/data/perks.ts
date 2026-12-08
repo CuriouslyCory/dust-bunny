@@ -1,13 +1,9 @@
-/** Perk tuning (run-long upgrades drafted on Tier-up). Effects live in src/perks/perks.ts. */
-
 export interface PerkData {
   id: string;
   name: string;
   icon: string;
   description: string;
-  /** Only once per Run. */
   unique?: boolean;
-  /** Stack cap for stackable Perks. */
   maxStacks?: number;
   /** Relative draft weight (default 1). */
   weight?: number;

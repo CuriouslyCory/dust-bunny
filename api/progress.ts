@@ -1,28 +1,3 @@
-/**
- * Cloud save for signed-in players (Vercel Node function): Fluff, Upgrade levels, each Character's
- * Keepsake Hoard and bosses beaten (`characters`), each Character's remembered Loadout
- * (`loadouts`), and lifetime stats.
- *
- *   GET /api/progress        -> 200 { progress: Progress | null, updatedAt: string | null }
- *   PUT /api/progress  body: Progress
- *                            -> 200 { accepted: true,  progress, updatedAt }   stored
- *                            -> 200 { accepted: false, progress, updatedAt }   the server copy has more
- *                                                                            progress; adopt it instead
- *
- * Errors are JSON `{ error: code, message, field? }`: 401 unauthorized (no session), 400 invalid /
- * bad_json, 405, 413, 503 unavailable. The comparison rule lives in src/shared/progress.ts; the
- * upsert applies it atomically, so two devices can't overwrite each other's newer progress.
- * A body without `characters` (a bundle from before Keepsakes) keeps the stored Hoards; one without
- * `loadouts` (a bundle from before Loadouts synced) keeps the stored Loadouts. A row stored before
- * then has none (`loadouts` is left out of the response). Hoard keys from
- * before rarities ("arc:6") are converted to rarity ids ("arc:epic") by `validateProgress`, in stored
- * rows on read and in uploads on write.
- * `universes` never goes down: the stored count becomes the larger of the two even when the upload
- * is refused (a body without it, from before Act 9, reads as 0 and keeps the stored count).
- * `creditedRuns` (docs/adr/0003) is stored and returned with the copy it accounts for; a body
- * without it (a bundle from before the ledger) keeps the stored one, and a row without one leaves
- * it out of the response.
- */
 import { validateProgress, type Progress } from '../src/shared/progress.js';
 import { sessionUser } from '../server/auth.js';
 import { ensureSchema, query } from '../server/db.js';
@@ -44,7 +19,6 @@ interface Row {
   updated_at: Date | string;
 }
 
-/** Rows were validated on the way in; re-check anyway so a bad row can't break clients. */
 function toProgress(row: Row): { progress: Progress | null; updatedAt: string } {
   const v = validateProgress({
     fluff: row.fluff,
@@ -78,14 +52,10 @@ async function put(request: Request): Promise<Response> {
   const v = validateProgress(body);
   if (!v.ok) throw new HttpError(400, 'invalid', v.message, { field: v.field });
   const p = v.value;
-  // Older bundles don't know about Keepsakes: keep the stored Hoards and Keepsake count.
   const keepCharacters = (body as Record<string, unknown>).characters === undefined;
-  // ...nor (before Loadouts synced) about Loadouts: keep the stored ones.
   const keepLoadouts = p.loadouts === undefined;
-  // ...nor (before the credit ledger, docs/adr/0003) about credited Runs: keep the stored set.
   const keepCredited = p.creditedRuns === undefined;
 
-  // Accept when the upload has at least as much lifetime progress as the stored copy.
   const total = `(player_progress.stats->>'totalFluffEarned')::bigint`;
   const runs = `(player_progress.stats->>'runs')::bigint`;
   const [stored] = await query<Row>(
@@ -119,7 +89,6 @@ async function put(request: Request): Promise<Response> {
     ],
   );
   if (stored) return json(200, { accepted: true, ...toProgress(stored) });
-  // Refused, but a Universe ended on this device still counts.
   const [current] = await query<Row>(
     `UPDATE player_progress SET universes = GREATEST(universes, $2) WHERE user_id = $1 RETURNING ${COLUMNS}`,
     [userId, p.universes],

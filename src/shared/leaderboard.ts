@@ -236,7 +236,6 @@ export function isLeaderboardCharacter(id: unknown): id is LeaderboardCharacter 
   return typeof id === 'string' && (LEADERBOARD_CHARACTERS as readonly string[]).includes(id);
 }
 
-// ---------------------------------------------------------------------------------------
 // Names
 
 const LEET: Record<string, string> = { '0': 'o', '1': 'i', '!': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', $: 's', '7': 't', '8': 'b', '9': 'g' };
@@ -283,7 +282,6 @@ export function cleanName(raw: string): { name: string; censored: boolean } {
   return { name, censored: false };
 }
 
-// ---------------------------------------------------------------------------------------
 // Submissions
 
 const fail = (field: string, message: string): { ok: false; field: string; message: string } => ({ ok: false, field, message });

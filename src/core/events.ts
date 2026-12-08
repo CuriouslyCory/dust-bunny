@@ -30,17 +30,14 @@ export interface GameEvents {
    * `snapshot` (the Keepsake tracker, leaderboard posting).
    */
   runSuspended: { snapshot: RunSnapshot };
-  /** Debris (or anything absorbable) was absorbed by the Bunny. */
   debrisAbsorbed: {
     typeId: string;
     /** Debris radius in cm. */
     size: number;
     position: Vec3Like;
-    /** Bunny radius after absorbing. */
     radius: number;
     kind: 'debris' | 'hazard';
   };
-  /** Bunny radius changed (growth or shrink). */
   bunnyGrew: { radius: number; previousRadius: number };
   /**
    * The Run moved to an Area with another world unit: every world length was multiplied by
@@ -71,7 +68,6 @@ export interface GameEvents {
   pickupCollected: { pickupId: number; defId: string };
   pickupExpired: { defId: string };
   perkApplied: { perkId: string; stacks: number };
-  /** A Keepsake was tucked into an open Loadout slot mid-Run (`Run.tuckIn`); `loadout` is the Run's whole Loadout now. */
   keepsakeTuckedIn: { characterId: string; ref: KeepsakeRef; loadout: KeepsakeRef[] };
   /** An Area's exit opened (after its boss). Position = centre of the opening. */
   exitOpened: { area: AreaId; x: number; z: number };

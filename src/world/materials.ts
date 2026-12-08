@@ -1,4 +1,3 @@
-/** Procedural canvas textures (floors, rugs, fur). Browser only. */
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type MeshStandardMaterial, type Texture } from 'three';
 import { Rng } from '../core/rng';
 import { solarBeltTexture, solarCoronaTexture, solarKuiperTexture, solarSpaceTexture } from './solarTextures';
@@ -68,7 +67,6 @@ function woodTexture(dark: boolean): HTMLCanvasElement {
         ctx.beginPath();
         ctx.rect(px, y, len, ph);
         ctx.clip();
-        // Base with a soft lengthwise tone gradient.
         const grd = ctx.createLinearGradient(px, y, px + len, y + ph);
         grd.addColorStop(0, hsl(hue, sat, l + 2));
         grd.addColorStop(0.5, hsl(hue + 2, sat, l - 2));
@@ -76,7 +74,6 @@ function woodTexture(dark: boolean): HTMLCanvasElement {
         ctx.fillStyle = grd;
         ctx.fillRect(px, y, len, ph);
         const prng = new Rng(Math.floor(seed));
-        // Grain: long faint wavy strokes.
         for (let g = 0; g < 26; g++) {
           ctx.strokeStyle = hsl(hue, sat - 6, l + prng.range(-14, 8), prng.range(0.08, 0.28));
           ctx.lineWidth = prng.range(0.6, 2.2);
@@ -88,7 +85,6 @@ function woodTexture(dark: boolean): HTMLCanvasElement {
           for (let xx = 0; xx <= len; xx += 10) ctx.lineTo(px + xx, y0 + Math.sin(xx * freq + ph0) * amp);
           ctx.stroke();
         }
-        // Occasional knot.
         if (prng.chance(0.35)) {
           const kx = px + prng.range(len * 0.15, len * 0.85);
           const ky = y + prng.range(ph * 0.3, ph * 0.7);
@@ -132,7 +128,6 @@ function tileTexture(tiles: number, hue: number, sat: number, light: number, gro
       const tl = light + rng.range(-3, 3);
       ctx.fillStyle = hsl(hue + rng.range(-3, 3), sat, tl);
       ctx.fillRect(x0, y0, w, w);
-      // Soft cloudy mottling inside each tile.
       ctx.save();
       ctx.beginPath();
       ctx.rect(x0, y0, w, w);
@@ -318,7 +313,6 @@ function fieldsTexture(): HTMLCanvasElement {
       ctx.clip();
       ctx.fillStyle = crops[crop]!();
       ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-      // Soft tone drift across the parcel.
       const g = ctx.createLinearGradient(x0, y0, x1, y1);
       g.addColorStop(0, `rgba(255,255,255,${rng.range(0, 0.08)})`);
       g.addColorStop(1, `rgba(0,0,0,${rng.range(0, 0.1)})`);
@@ -357,7 +351,6 @@ function fieldsTexture(): HTMLCanvasElement {
         ctx.fillRect(px - r, py - r, r * 2, r * 2);
       }
       ctx.restore();
-      // Field margin.
       ctx.strokeStyle = 'rgba(52,62,34,0.7)';
       ctx.lineWidth = 3;
       ctx.strokeRect(x0 + 1.5, y0 + 1.5, x1 - x0 - 3, y1 - y0 - 3);
@@ -525,7 +518,6 @@ function townRoofsTexture(): HTMLCanvasElement {
           t += w;
         }
       }
-      // A few garden trees.
       for (let k = rng.int(1, 4); k > 0; k--) {
         const r = rng.range(5, 9);
         ctx.fillStyle = hsl(105 + rng.range(-12, 10), 30, 26);
@@ -617,10 +609,6 @@ function landfillTexture(): HTMLCanvasElement {
 
 const floorCache = new Map<FloorMaterialId, FloorTextureInfo>();
 
-/**
- * Dark space with `n` specks of starlight over a soft `glow` haze (the Galaxy's placeholder floors,
- * Act 8 groundwork: the world pass paints the disc instead).
- */
 function starfieldTexture(base: string, glow: string, speck: string, n: number): HTMLCanvasElement {
   const S = 256;
   const [c, ctx] = canvas(S, S);
@@ -743,7 +731,6 @@ export function floorTexture(id: FloorMaterialId): FloorTextureInfo {
       case 'solarKuiper':
         info = { texture: toTexture(solarKuiperTexture()), worldSize: 40, roughness: 1 };
         break;
-      // Galaxy floors (1 unit = 100 ly): placeholder starfields until the disc is painted.
       case 'galaxyCore':
         info = { texture: toTexture(starfieldTexture('#2a1a10', '#ffcf8a', '#fff1d0', 1400)), worldSize: 30, roughness: 1 };
         break;

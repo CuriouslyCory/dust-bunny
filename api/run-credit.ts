@@ -1,34 +1,3 @@
-/**
- * The Run credit ledger (Vercel Node function, docs/adr/0003): the server decides, once per Run
- * key, that a signed-in player's Run is credited. A `run_credits` row is the only record of it.
- * The client (src/meta/runCredits.ts) computes the Fluff from the row's stats and applies it at
- * most once per progress copy (`Progress.creditedRuns`).
- *
- *   POST /api/run-credit  body: { runKey, lease, prevLease?, reason, stats }   (the Run ended here, or was abandoned)
- *                         -> 200 { credit: RunCredit, created: boolean }
- *                         -> 409 carried_on   another device holds this Run (its holder record, or the slot), still going
- *                         -> 409 run_ended    this Run ended but the ledger has no row for it: a client from before
- *                                             the ledger ended it (or replaced its stored copy) and credited it
- *                                             itself. Already credited elsewhere: the caller applies nothing.
- *   GET  /api/run-credit?limit=20  -> 200 { credits: RunCredit[] }   newest first (at most RUN_CREDIT_LIST_MAX)
- *
- * A claim is safe to retry any number of times: once the ledger has the Run, every claim for it
- * (whatever the lease, whoever sends it) gets the same row back with `created: false`. The claim
- * decides under the Account's lock, against the Run's own holder record first and the slot second:
- * held under the caller's lease (or `prevLease`, a take never heard back from) it is marked ended,
- * as DELETE does; a Run the server never saw is nobody else's to play, so it is credited, and left
- * as the ended Run on an empty slot so a late upload is refused. A refused claim never writes.
- *
- * A claim that would create a row is bounded per Account (`CREDIT_RATE_LIMIT`, server/accountRuns.ts):
- * past it, 429 rate_limited with `Retry-After` (the client's queue retries later). The ledger keeps
- * the newest `CREDIT_KEEP` rows per Account, and a claim prunes the Account's holder rows as a store does.
- *
- * The rules live in server/accountRuns.ts; this file authenticates, validates and maps the
- * module's answer to a status.
- *
- * Errors are JSON `{ error: code, message, field? }`: 401 unauthorized (no session), 400 invalid /
- * bad_json, 405, 409, 413 too_large, 429 rate_limited, 503 unavailable.
- */
 import { sessionUser } from '../server/auth.js';
 import { accountRuns } from '../server/accountRunsPostgres.js';
 import { ensureSchema } from '../server/db.js';

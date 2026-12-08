@@ -56,7 +56,6 @@ export function installAudio(game: Game): GameAudio {
     settings.update({ muted: !settings.value.muted });
   });
 
-  // ── Game events ──────────────────────────────────────────────
   let boss = false;
   let lastHazardAbsorb = -1;
   let lastVictory = -10;

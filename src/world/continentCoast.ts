@@ -237,7 +237,6 @@ export function buildContinentWater(layout: HouseLayout): Mesh {
     return (a + (bb - a) * tx + (c - a + (a - bb - c + d) * tx) * tz) / Q;
   };
 
-  // ── Texture ──
   const tw = Math.round(spanX * PX);
   const th = Math.round(spanZ * PX);
   const canvas = document.createElement('canvas');

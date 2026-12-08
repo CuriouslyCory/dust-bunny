@@ -1,8 +1,3 @@
-/**
- * Browser-side Hazard wiring: the boss HUD and (with ?debug) debugTools.spawnHazard(id) /
- * spawnBoss() / clearHazards(). Hazard content and per-Run spawning are installed headless by
- * the Run assembly (src/game/assembly.ts) before runStarted.
- */
 import { getHazardDirector } from '../game/assembly';
 import type { Game } from '../game/game';
 import { installHazardHud } from './hud';

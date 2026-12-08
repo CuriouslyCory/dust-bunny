@@ -164,7 +164,6 @@ export async function loadModelOverrides(timeoutMs = 8000, onProgress?: (done: n
   return Promise.race([work, timeout]);
 }
 
-// ── Procedural helpers ──────────────────────────────────────────────────────
 
 const matCache = new Map<string, MeshStandardMaterial>();
 /** Shared material by colour/roughness/metalness. Callers that need per-instance state must clone. */
@@ -214,7 +213,6 @@ function placeholder(o: ModelOptions): Object3D {
 const FABRICS = ['#7a8b99', '#9c6644', '#5f7161', '#8d6a9f', '#b5838d', '#6b705c'];
 const WOODS = ['#8b5a2b', '#a47148', '#6f4518', '#c19a6b'];
 
-// ── Procedural furniture ───────────────────────────────────────────────────
 
 registerModel('couch', (o) => {
   const rng = new Rng(o.seed ?? 1);

@@ -76,7 +76,6 @@
   box-shadow: 0 6px 16px rgba(20, 10, 5, 0.25);
 }
 
-/* ── Hearts ───────────────────────────────────────────────── */
 .hearts {
   display: flex;
   gap: 4px;
@@ -167,7 +166,6 @@
   }
 }
 
-/* ── Tier card ────────────────────────────────────────────── */
 .tier-card {
   width: 260px;
   padding: 9px 12px 9px;
@@ -427,7 +425,6 @@
   display: grid;
 }
 
-/* ── Dash ring ────────────────────────────────────────────── */
 .hud-dash {
   position: relative;
   width: 76px;
@@ -626,7 +623,6 @@
   display: none;
 }
 
-/* ── Toasts ───────────────────────────────────────────────── */
 .hud-toasts {
   position: absolute;
   left: 50%;
@@ -716,7 +712,6 @@
   }
 }
 
-/* ── Banner ───────────────────────────────────────────────── */
 .hud-banner {
   position: relative;
   display: flex;
@@ -828,7 +823,6 @@
   height: 14px;
 }
 
-/* ── Vignettes ────────────────────────────────────────────── */
 .hud-vignette {
   position: absolute;
   inset: 0;
@@ -860,7 +854,6 @@
   }
 }
 
-/* ── Small screens ────────────────────────────────────────── */
 @media (max-width: 600px) {
   .hud-slot {
     padding: 10px;

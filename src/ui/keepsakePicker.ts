@@ -112,7 +112,6 @@ export function createKeepsakePicker(): KeepsakePicker {
     render();
   };
 
-  // --- Pieces ---
 
   const closeButton = () => {
     const x = keyed(h('button', { className: 'ks-pk-x', type: 'button' }), 'x');
@@ -298,7 +297,6 @@ export function createKeepsakePicker(): KeepsakePicker {
     );
   };
 
-  // --- Layouts ---
 
   const build = (o: KeepsakePickerOptions, m: PickerModel, mode: Layout): HTMLElement[] => {
     const grab = h('div', { className: 'ks-pk-grab' });

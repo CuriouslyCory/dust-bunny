@@ -1,8 +1,3 @@
-/**
- * Fixed-timestep simulation (default 60 Hz) with variable-rate rendering.
- * `update(dt)` always receives the fixed step; `render(alpha, frameDt)` receives the
- * interpolation factor between the last two simulation states.
- */
 export interface LoopCallbacks {
   update(dt: number): void;
   render(alpha: number, frameDt: number): void;
@@ -10,9 +5,7 @@ export interface LoopCallbacks {
 
 export class FixedLoop {
   readonly step: number;
-  /** Max simulation steps per frame, to avoid the spiral of death after a long stall. */
   maxSteps = 5;
-  /** Simulation speed multiplier (debug). */
   timeScale = 1;
   fps = 0;
 

@@ -29,15 +29,12 @@ export type AccountStatus = 'unknown' | 'unavailable' | 'signedOut' | 'signedIn'
 export interface AccountState {
   status: AccountStatus;
   user: AccountUser | null;
-  /** Providers configured on the server (empty when accounts are unavailable). */
   providers: SocialProvider[];
-  /** A sign-in popup is open and hasn't reported back yet. */
   pending: boolean;
   /** Last sign-in problem to show the player, cleared on the next attempt. */
   error: string | null;
 }
 
-/** Message the sign-in popup sends back (see public/auth-complete.html). */
 export const AUTH_CHANNEL = 'dust-bunny-auth';
 export interface AuthCompleteMessage {
   type: 'dust-bunny:auth-complete';
@@ -202,7 +199,6 @@ export function createAccountClient(opts: AccountClientOptions = {}) {
     return state;
   }
 
-  /** The popup finished (from any tab of ours): re-read the session. */
   async function onAuthComplete(msg: AuthCompleteMessage): Promise<void> {
     await loadSession().catch(() => undefined);
     set({ pending: false, error: state.status !== 'signedIn' && msg.error ? signInErrorMessage(msg.error) : null });
@@ -345,5 +341,4 @@ export function createAccountClient(opts: AccountClientOptions = {}) {
 
 export type AccountClient = ReturnType<typeof createAccountClient>;
 
-/** Default client for the game. */
 export const account = createAccountClient({ enabled: !NATIVE_APP });

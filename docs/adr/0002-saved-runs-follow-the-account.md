@@ -36,3 +36,11 @@ Crediting is decided by several local rules on the client: the Account generatio
 - **Offline unpause vs another device's new Run.** A device unpauses while offline, so its take back is still waiting, and meanwhile another device stores a different Run over the Account's slot. When the first device reconnects, its Run is dropped uncredited. It needs offline play and a new Run on another device in the same window.
 
 The follow-up that would end this whole class is to make the server the single authority for crediting. A Run would be credited only when the server confirms that this lease ended it, or that it replaced or deleted a stored copy (ideally with the credit recorded server-side, once per Run key). Clients would then no longer decide it from local state.
+
+## Device slot hand-off
+
+The device slot uses a Web Lock across read–modify–write operations so two tabs cannot take the same Run or both credit one replaced copy. If Web Locks are unavailable or a lock request fails, the operation runs immediately. While a pause waits for the lock, its snapshot stays queued under the page's hand-off id. Unpause flushes that snapshot under the lock before checking that the id and Run key still match. Another tab can resume or abandon the slot in the meantime, in which case the pausing page steps aside. The closing-page fallback is tracked in [issue #103](https://github.com/CuriouslyCory/dust-bunny/issues/103).
+
+On the title, Resume waits for the server lease transfer when online and otherwise starts locally with the transfer queued. If a take succeeds after the player leaves the title, the client stores the copy again so it stays resumable. Resume repairs the Run's Loadout against the current Hoard. Resume and New run wait for in-flight uploads of the same Run and discard queued uploads they supersede. A title read overlapping either action is retried. Responses from before an Account change are discarded, including after switching back to the same Account.
+
+The API checks identifiers, snapshot versions, and the current shape's basic fields and Loadout. Full validation needs game data and runs in the client before resume. The server accepts a newer snapshot using just its version and Run key and preserves the rest of its fields.

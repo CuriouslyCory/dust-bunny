@@ -9,10 +9,8 @@ from common import M, Model, polar
 SIDE = (90, 0, 90)  # prism(): side profile (y, z) extruded along X
 
 
-# --------------------------------------------------------------------------
 # House helpers. Houses fill their footprint box exactly (eaves and the front
 # step reach the edge, nothing goes past it) so "fit": "xz" scales them by 1.
-# --------------------------------------------------------------------------
 
 def _shell(b, hw, hd, wall_h, wall, trim, bands=()):
     """Plinth, walls, corner boards and horizontal trim bands."""
@@ -206,9 +204,7 @@ def house_c():
     return m
 
 
-# --------------------------------------------------------------------------
 # Trees (collision is the trunk only; the canopy spreads far beyond it)
-# --------------------------------------------------------------------------
 
 def tree_oak():
     m = Model("tree_oak", "Collision is the trunk only (radius 25 at the "
@@ -248,9 +244,7 @@ def tree_pine():
     return m
 
 
-# --------------------------------------------------------------------------
 # Street props (instanced Debris)
-# --------------------------------------------------------------------------
 
 def car():
     m = Model("car", "Compact hatchback, front +Z. car_paint (light neutral) "
@@ -434,9 +428,7 @@ def fire_hydrant():
     return m
 
 
-# --------------------------------------------------------------------------
 # Garden hazards (true gameplay size)
-# --------------------------------------------------------------------------
 
 def robo_mower():
     m = Model("robo_mower", "Robotic lawn mower, front +Z. blade node spins "

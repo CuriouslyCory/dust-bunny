@@ -1,5 +1,3 @@
-/** JSON responses and request helpers shared by the Vercel functions in api/. */
-
 export class HttpError extends Error {
   constructor(
     readonly status: number,

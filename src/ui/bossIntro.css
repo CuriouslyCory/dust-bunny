@@ -99,7 +99,6 @@
   animation: bi-tag 0.8s ease-in-out infinite alternate;
 }
 
-/* ── Text ─────────────────────────────────────────────────── */
 .bi-text {
   display: flex;
   flex-direction: column;

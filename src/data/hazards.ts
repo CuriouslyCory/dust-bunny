@@ -47,42 +47,34 @@ export function areaTiers(area: AreaId, ...values: number[]): PerTier {
   return Array.from({ length: hi }, (_, i) => values[Math.max(0, i - (lo - 1))]!) as number[] as unknown as PerTier;
 }
 
-/** Per-Tier values for outdoor Hazards (the Neighborhood's Tiers 5, 6, 7; `areaTiers`). */
 export function outdoorTiers(t5: number, t6: number, t7: number): PerTier {
   return areaTiers('neighborhood', t5, t6, t7);
 }
 
-/** Per-Tier values for city Hazards (Tiers 7, 8, 9; `areaTiers`). */
 export function cityTiers(t7: number, t8: number, t9: number): PerTier {
   return areaTiers('city', t7, t8, t9);
 }
 
-/** Per-Tier values for region Hazards (Tiers 10, 11; `areaTiers`), in Region units (1 = 10 m). */
 export function regionTiers(t10: number, t11: number): PerTier {
   return areaTiers('region', t10, t11);
 }
 
-/** Per-Tier values for continent Hazards (Tiers 12, 13; `areaTiers`), in Continent units (1 = 10 km). */
 export function continentTiers(t12: number, t13: number): PerTier {
   return areaTiers('continent', t12, t13);
 }
 
-/** Per-Tier values for globe Hazards (Tiers 14, 15; `areaTiers`), in Globe units (1 = 1,000 km). */
 export function globeTiers(t14: number, t15: number): PerTier {
   return areaTiers('globe', t14, t15);
 }
 
-/** Per-Tier values for solar system Hazards (Tiers 16, 17; `areaTiers`), in Solar System units (1 = 0.01 AU). */
 export function solarTiers(t16: number, t17: number): PerTier {
   return areaTiers('solar_system', t16, t17);
 }
 
-/** Per-Tier values for galaxy Hazards (Tiers 18, 19; `areaTiers`), in Galaxy units (1 = 100 ly). */
 export function galaxyTiers(t18: number, t19: number): PerTier {
   return areaTiers('galaxy', t18, t19);
 }
 
-/** Per-Tier values for universe Hazards (Tiers 20, 21; `areaTiers`), in Universe units (1 = 10 Mly). */
 export function universeTiers(t20: number, t21: number): PerTier {
   return areaTiers('universe', t20, t21);
 }
@@ -1626,7 +1618,6 @@ export const COMET: LaneTuning = {
   mass: 4,
   damage: 1,
   speed: solarTiers(3.2, 4.6),
-  /** Straight lane when no ring is in reach (the placeholder map always has one). */
   laneMin: 10,
   laneMax: 40,
   endPause: 1.2,
@@ -2520,7 +2511,6 @@ export const DIRECTOR = {
  */
 export const NEIGHBORHOOD_DIRECTOR = {
   firstTier: 5,
-  /** No Hazards for this long after arriving. */
   graceSeconds: 10,
   tiers: [
     // Tier 5 (arrival, r ≈ 55–75): sprinklers, blowers and mowers that are still a threat.
@@ -2550,7 +2540,6 @@ export const NEIGHBORHOOD_DIRECTOR = {
  */
 export const CITY_DIRECTOR = {
   firstTier: 7,
-  /** No Hazards for this long after arriving. */
   graceSeconds: 10,
   tiers: [
     // Tier 7 (arrival, r ≈ 230–320): scrubbers, washers and litter vacuums that are still a threat.
@@ -2574,7 +2563,6 @@ export const CITY_DIRECTOR = {
   ] as readonly TierSpawnTable[],
 };
 
-/** Spawn director table per area: first Tier the table covers, grace period, per-Tier tables. */
 export interface AreaDirector {
   firstTier: number;
   graceSeconds: number;
@@ -2588,7 +2576,6 @@ export interface AreaDirector {
  */
 export const REGION_DIRECTOR = {
   firstTier: 10,
-  /** No Hazards for this long after arriving. */
   graceSeconds: 10,
   tiers: [
     // Tier 10 (arrival, r ≈ 0.65–3): compactors, crop dusters, snowplows and barges, light at
@@ -2621,7 +2608,6 @@ export const REGION_DIRECTOR = {
  */
 export const CONTINENT_DIRECTOR = {
   firstTier: 12,
-  /** No Hazards for this long after arriving. */
   graceSeconds: 10,
   tiers: [
     // Tier 12 (arrival, r ≈ 0.85–3): tornadoes, volcanoes, glacier tongues and river surges.
@@ -2652,7 +2638,6 @@ export const CONTINENT_DIRECTOR = {
  */
 export const GLOBE_DIRECTOR = {
   firstTier: 14,
-  /** No Hazards for this long after arriving. */
   graceSeconds: 10,
   tiers: [
     // Tier 14 (arrival, r ≈ 0.85–3): dead satellites, laser turrets, space stations and re-entry burns.
@@ -2661,7 +2646,6 @@ export const GLOBE_DIRECTOR = {
       interval: [8, 6],
       types: { debris_satellite: { weight: 1, max: 2 }, asat_laser: { weight: 1, max: 2 }, space_station: { weight: 0.8, max: 1 }, reentry_burn: { weight: 0.7, max: 1 } },
     },
-    // Tier 15 (r ≥ 3): hurricanes join (the Orbital Sweeper arrives by size: `bossArrivalRadius`).
     {
       budget: [4, 5],
       interval: [6, 5],
@@ -2683,10 +2667,8 @@ export const GLOBE_DIRECTOR = {
  */
 export const SOLAR_DIRECTOR = {
   firstTier: 16,
-  /** No Hazards for this long after arriving. */
   graceSeconds: 10,
   tiers: [
-    // Tier 16 (arrival, r ≈ 0.85–3): rogue asteroids, sunspots, comets and sungrazers.
     {
       budget: [2, 4],
       interval: [8, 6],
@@ -2707,17 +2689,10 @@ export const SOLAR_DIRECTOR = {
   ] as readonly TierSpawnTable[],
 };
 
-/**
- * Galaxy director (after the solar system): spawn tables for Bunny Tiers 18–19, indexed from
- * `firstTier` (the Bunny arrives late in Tier 17 at 0.85 units, the arrival leap, and uses the
- * Tier 18 table). Placeholder budgets copied from the Solar System's.
- */
 export const GALAXY_DIRECTOR = {
   firstTier: 18,
-  /** No Hazards for this long after arriving. */
   graceSeconds: 10,
   tiers: [
-    // Tier 18 (arrival, r ≈ 0.85–3): black holes, pulsars, globular clusters and supernova remnants.
     {
       budget: [2, 4],
       interval: [8, 6],
@@ -2746,10 +2721,8 @@ export const GALAXY_DIRECTOR = {
  */
 export const UNIVERSE_DIRECTOR = {
   firstTier: 20,
-  /** No Hazards for this long after arriving. */
   graceSeconds: 10,
   tiers: [
-    // Tier 20 (arrival, r ≈ 0.85–3): quasars, gamma-ray bursts, colliding galaxies and voids.
     {
       budget: [2, 4],
       interval: [8, 6],

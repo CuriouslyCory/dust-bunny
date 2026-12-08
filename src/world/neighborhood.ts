@@ -1,14 +1,3 @@
-/**
- * Seeded neighborhood generator (the area after the house). Pure data, same shape as a house
- * floor (HouseLayout), so collision, spawning and Hazards work unchanged: zones play the part
- * of rooms, houses and trees are furniture, and the hedge around the edge is the walls.
- *
- * Layout: a main street across the middle and a cross street, which split the map into four
- * blocks of two lots each. Lots face the main street (front yard, driveway, house, back yard);
- * one lot is a park. The Bunny starts on the front walk of its own house (a north lot). One end
- * of the main street leaves through the hedge towards the city, closed by a road barrier until
- * the Street Sweeper is absorbed (layout.exit).
- */
 import type { Rect } from '../core/math';
 import { rect, rectsOverlap } from '../core/math';
 import { Rng } from '../core/rng';
@@ -66,7 +55,6 @@ export function generateNeighborhood(seed: string | number): HouseLayout {
     return room;
   };
 
-  // ── Streets and sidewalks (non-overlapping) ──
   zone('street', rect(0, sz0, W, sz1), 'main_street');
   zone('street', rect(cx0, 0, cx1, sz0), 'cross_street_n');
   zone('street', rect(cx0, sz1, cx1, D), 'cross_street_s');
@@ -242,7 +230,6 @@ export function generateNeighborhood(seed: string | number): HouseLayout {
     markings.push({ rect: rect(cx1 + 10, u, cx1 + 150, u + 50), color: '#f4f1ea' });
   }
 
-  // ── Hedge around the edge, with the road to the city at one end of the main street ──
   const T = N.hedgeThickness;
   const gateEast = root.fork('cityGate').chance(0.5);
   const gap: [number, number] = [sz0 - sw, sz1 + sw];

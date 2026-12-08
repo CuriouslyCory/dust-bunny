@@ -1,14 +1,3 @@
-/**
- * Seeded city generator (the area after the neighborhood). Pure data, same shape as a house
- * floor (HouseLayout): zones play the part of rooms, buildings are furniture (permanent
- * Obstacles) and a concrete barrier around the edge is the walls.
- *
- * Layout: a grid of avenues (along X) and streets (along Z) split the map into blocks ringed by
- * sidewalks. Blocks hold office towers and plazas downtown, apartments, shops and old brick
- * lofts further out, two parking lots and a park square. The Bunny rolls in at the west end of
- * the main avenue, where the road from the neighborhood arrives; the east end is the highway
- * on-ramp to the region (layout.exit), barred until the Garbage Truck is absorbed.
- */
 import type { Rect } from '../core/math';
 import { rect, rectsOverlap } from '../core/math';
 import { Rng } from '../core/rng';
@@ -99,7 +88,6 @@ export function generateCity(seed: string | number): HouseLayout {
     return inst;
   };
 
-  // ── Roads: avenues run the full width; streets fill the gaps between them ──
   C.avenueZs.forEach((z, i) => zone('avenue', rect(0, z - rw / 2, W, z + rw / 2), i === C.mainAvenue ? 'main_avenue' : `avenue${i}`));
   const zSpans = intervals(C.avenueZs, D, rw);
   const xSpans = intervals(C.streetXs, W, rw);
@@ -107,7 +95,6 @@ export function generateCity(seed: string | number): HouseLayout {
     zSpans.forEach(([z0, z1], j) => zone('avenue', rect(x - rw / 2, z0, x + rw / 2, z1), `street${i}_${j}`));
   });
 
-  // ── Blocks: sidewalk ring on road-facing sides, the rest is the block ──
   interface Block {
     id: string;
     rect: Rect;
@@ -151,7 +138,6 @@ export function generateCity(seed: string | number): HouseLayout {
   const parkingCandidates = rng.shuffle(blocks.filter((b) => b.kind === 'uptown'));
   for (const b of parkingCandidates.slice(0, 2)) b.kind = 'parking';
 
-  // ── Block contents ──
   for (const b of blocks) {
     const brng = root.fork(`block:${b.id}`);
     const R = b.rect;
@@ -319,7 +305,6 @@ export function generateCity(seed: string | number): HouseLayout {
   markings.push({ rect: rect(-8000, mainZ - rw / 2, -C.wallThickness / 2, mainZ + rw / 2), color: '#56585c' });
   markings.push({ rect: rect(-8000, mainZ + rw / 2, -C.wallThickness / 2, mainZ + rw / 2 + sw), color: '#c9c3b8' });
 
-  // ── Concrete barrier around the edge, with the highway on-ramp at the east end of the main avenue ──
   const T = C.wallThickness;
   const gap: [number, number] = [mainZ - rw / 2 - sw, mainZ + rw / 2 + sw];
   const wallRects: Rect[] = [...wallSegments('h', 0, 0, W, [], T), ...wallSegments('h', D, 0, W, [], T), ...wallSegments('v', 0, 0, D, [], T), ...wallSegments('v', W, 0, D, [gap], T)];

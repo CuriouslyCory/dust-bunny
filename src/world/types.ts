@@ -1,11 +1,8 @@
-/** Plain-data description of a generated house floor. No three.js here. */
 import type { Rect } from '../core/math';
 
-/** Which world a layout describes: the house floor, the street outside, the city, the region, the continent, the globe, the solar system, the galaxy, then the universe. */
 export type AreaId = 'house' | 'neighborhood' | 'city' | 'region' | 'continent' | 'globe' | 'solar_system' | 'galaxy' | 'universe';
 export const AREA_ORDER: readonly AreaId[] = ['house', 'neighborhood', 'city', 'region', 'continent', 'globe', 'solar_system', 'galaxy', 'universe'];
 
-/** The area after `area` (null for the last one). */
 export function nextArea(area: AreaId): AreaId | null {
   return AREA_ORDER[AREA_ORDER.indexOf(area) + 1] ?? null;
 }

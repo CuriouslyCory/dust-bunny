@@ -1,6 +1,3 @@
-/** Seeded RNG (mulberry32). Same seed => same sequence, on every platform. */
-
-/** FNV-1a hash of a string to a uint32. */
 export function hashString(str: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < str.length; i++) {
@@ -25,7 +22,6 @@ export function seedToNumber(seed: string | number): number {
   return typeof seed === 'number' ? seed >>> 0 : hashString(seed);
 }
 
-/** Random human-friendly seed string (uses Math.random; only for picking a new seed). */
 export function randomSeed(): string {
   return Math.floor(Math.random() * 0xffffffff)
     .toString(36)
@@ -41,22 +37,18 @@ export class Rng {
     this.nextFn = mulberry32(this.seed);
   }
 
-  /** Independent stream derived from this RNG's seed and a label (does not consume this stream). */
   fork(label: string): Rng {
     return new Rng((this.seed ^ hashString(label)) >>> 0);
   }
 
-  /** [0, 1) */
   next(): number {
     return this.nextFn();
   }
 
-  /** [min, max) */
   range(min: number, max: number): number {
     return min + (max - min) * this.nextFn();
   }
 
-  /** Integer in [min, max] inclusive. */
   int(min: number, max: number): number {
     return Math.floor(this.range(min, max + 1));
   }

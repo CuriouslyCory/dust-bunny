@@ -73,7 +73,6 @@ export const solarCoronaTexture = () => speckField('solar-corona', [42, 16, 6], 
 export const solarBeltTexture = () => speckField('solar-belt', [14, 11, 9], [22, 16, 10], '#a8957e', 900);
 export const solarKuiperTexture = () => speckField('solar-kuiper', [5, 8, 14], [8, 18, 30], '#bfe3ff', 420);
 
-// ── The painted ecliptic ──────────────
 
 /** Painting margin round the map (units), its texture size (px) and the tiled starfield's size (units). */
 const MARGIN = 120;

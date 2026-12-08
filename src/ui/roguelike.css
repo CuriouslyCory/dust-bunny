@@ -91,7 +91,6 @@
   box-shadow: 0 2px 0 var(--paper-3);
 }
 
-/* ── Character select ─────────────────────────────────────── */
 .char-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -309,7 +308,6 @@
   color: var(--ink-soft);
 }
 
-/* ── Perk draft ───────────────────────────────────────────── */
 .perk-draft {
   width: min(900px, 100%);
 }
@@ -428,7 +426,6 @@
   }
 }
 
-/* ── Shop ─────────────────────────────────────────────────── */
 .shop {
   width: min(600px, 100%);
 }
@@ -734,7 +731,6 @@
     padding-inline: 12px;
   }
 
-  /* Perk draft */
   .perk-body {
     --body-bleed: 10px;
   }
@@ -742,7 +738,6 @@
     min-height: 0;
   }
 
-  /* Shop */
   .shop-head {
     gap: 6px 14px;
   }

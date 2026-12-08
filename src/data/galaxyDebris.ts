@@ -260,7 +260,6 @@ export const GALAXY_DEBRIS: DebrisType[] = [
     material: { ...lit('#c8a8e8', 1, 0.25), tintAll: true },
     rooms: { dust_lanes: 0.8, halo: 0.5, inner_arms: 0.3, outer_arms: 0.3 },
   },
-  // ── Sagittarius A*'s hit pieces ─────────
   {
     id: 'relativistic_jet', name: 'Relativistic Jet', size: 1.4, mass: 2.2, tiers: [19, 19], area: 'galaxy',
     colors: ['#e6d8ff', '#cfe0ff', '#ffffff'],

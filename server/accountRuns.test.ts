@@ -21,7 +21,6 @@ function setup() {
   const put = (runKey: string, lease: string, more: { prevLease?: string; ledger?: boolean; version?: number; snapshot?: Record<string, unknown> } = {}) =>
     runs.store(U, { runKey, lease, snapshot: more.snapshot ?? snap(runKey), version: more.version ?? SNAPSHOT_VERSION, ledger: more.ledger ?? true, ...(more.prevLease ? { prevLease: more.prevLease } : {}) });
   const claim = (runKey: string, lease: string, prevLease?: string) => runs.claim(U, { runKey, lease, ...(prevLease ? { prevLease } : {}), reason: 'died', stats: STATS });
-  /** Everything the store holds for the Account, to check a refusal wrote nothing. */
   const state = () => ({ slot: store.slotOf(U), holders: store.holdersOf(U), credits: store.creditsOf(U) });
   return { clock, store, runs, put, claim, state };
 }
@@ -49,7 +48,6 @@ describe('store (PUT /api/saved-run)', () => {
     const res = await put('new', 'y');
     expect(res).toMatchObject({ ok: true, replaced: { runKey: 'old', snapshot: { runKey: 'old' } }, credits: [{ runKey: 'old', reason: 'quit', stats: STATS }] });
     expect(store.holdersOf(U).old).toEqual({ lease: 'x', ended: true });
-    // A claim for it is answered from that row.
     expect(await claim('old', 'x')).toMatchObject({ ok: true, created: false, credit: { runKey: 'old', reason: 'quit' } });
   });
 
@@ -81,7 +79,7 @@ describe('store (PUT /api/saved-run)', () => {
     const { put, claim } = setup();
     await put('r', 'a1');
     expect(await claim('r', 'a1')).toMatchObject({ ok: true, created: true });
-    await put('s', 'b1'); // another Run since
+    await put('s', 'b1');
     expect(await put('r', 'a1')).toEqual({ ok: false, reason: 'run_ended' });
   });
 
@@ -89,9 +87,9 @@ describe('store (PUT /api/saved-run)', () => {
     const { put, runs } = setup();
     await put('r', 'a1');
     expect(await runs.take(U, { runKey: 'r', lease: 'a1', newLease: 'b1' })).toMatchObject({ ok: true });
-    await put('s', 'c1'); // the slot no longer shows R
-    expect(await put('r', 'a1')).toEqual({ ok: false, reason: 'carried_on' }); // B holds R
-    expect(await put('r', 'b1')).toMatchObject({ ok: true }); // B stores it again
+    await put('s', 'c1');
+    expect(await put('r', 'a1')).toEqual({ ok: false, reason: 'carried_on' });
+    expect(await put('r', 'b1')).toMatchObject({ ok: true });
   });
 
   it('refuses a late upload of a Run that ended (its slot row, from before holder records)', async () => {
@@ -141,7 +139,7 @@ describe('end (DELETE /api/saved-run)', () => {
     await runs.take(U, { runKey: 'r', lease: 'a1', newLease: 'a2' });
     await put('s', 'c1');
     expect(await runs.end(U, { runKey: 'r', lease: 'a2' })).toEqual({ ok: true, deleted: true, snapshot: null });
-    expect(store.slotOf(U)).toMatchObject({ runKey: 's', ended: false }); // the slot's Run is left alone
+    expect(store.slotOf(U)).toMatchObject({ runKey: 's', ended: false });
   });
 
   it('records a Run abandoned before its upload arrived as ended, without touching a Run still going', async () => {
@@ -182,12 +180,12 @@ describe('claim (POST /api/run-credit)', () => {
     const { put, claim, runs, state } = setup();
     await put('r', 'a1');
     expect(await claim('r', 'b1')).toEqual({ ok: false, reason: 'carried_on' });
-    await runs.take(U, { runKey: 'r', lease: 'a1', newLease: 'b1' }); // B plays R...
-    await put('y', 'c1'); // ...when C's new Run replaces it in the slot
+    await runs.take(U, { runKey: 'r', lease: 'a1', newLease: 'b1' });
+    await put('y', 'c1');
     const before = state();
-    expect(await claim('r', 'a2', 'a1')).toEqual({ ok: false, reason: 'carried_on' }); // A's stale claim
+    expect(await claim('r', 'a2', 'a1')).toEqual({ ok: false, reason: 'carried_on' });
     expect(state()).toEqual(before);
-    expect(await claim('r', 'b1')).toMatchObject({ ok: true, created: true }); // B's is credited
+    expect(await claim('r', 'b1')).toMatchObject({ ok: true, created: true });
   });
 
   it('refuses a Run a client from before the ledger ended and credited itself (run_ended), for good', async () => {
@@ -223,7 +221,7 @@ describe('claim (POST /api/run-credit)', () => {
     const { clock, claim, runs, store } = setup();
     for (let i = 0; i <= CREDIT_KEEP; i++) {
       await claim(`k${i}`, 'l');
-      clock.now += CREDIT_RATE_LIMIT.windowSec * 1000; // past the rate limit
+      clock.now += CREDIT_RATE_LIMIT.windowSec * 1000;
     }
     const keys = store.creditsOf(U).map((c) => c.runKey);
     expect(keys).toHaveLength(CREDIT_KEEP);

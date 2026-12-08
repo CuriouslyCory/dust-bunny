@@ -12,9 +12,7 @@ from city import AXLE, FRONT, SIDE, _wheel
 from common import M, Model
 
 
-# --------------------------------------------------------------------------
 # Shared helpers
-# --------------------------------------------------------------------------
 
 def _loft(p, sections, mats):
     """Closed tube through cross-section loops. sections: [(y, [(x, z)...])]
@@ -80,9 +78,7 @@ def _airfoil(chord, thick, le=0.0):
             (le + c * 0.5, 0), (le + c * 0.08, t * 0.05)]
 
 
-# --------------------------------------------------------------------------
 # Region hazards
-# --------------------------------------------------------------------------
 
 def _spiked_drum(b, x, y, r, w, n=10, spike=14, rows=2):
     """Steel compactor drum (axle along X) with staggered rows of tapered

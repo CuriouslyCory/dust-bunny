@@ -1,11 +1,3 @@
-/**
- * Seeded house floor generator. Pure data (no three.js): same seed => same layout.
- *
- * Layout: a hallway band across the middle, two rooms above it (living room + kitchen,
- * mirrored by seed) and three below (two bedrooms + bathroom, shuffled). Every room opens
- * onto the hallway; the living room and kitchen also connect directly. The front door sits in
- * the outer wall at one end of the hallway; it stays shut (an obstacle) until the boss is beaten.
- */
 import type { Rect } from '../core/math';
 import { rect, rectContains, rectsOverlap } from '../core/math';
 import { Rng } from '../core/rng';
@@ -92,7 +84,6 @@ export function generateHouse(seed: string | number): HouseLayout {
     if (x < W) bottomSplits.push(x);
   }
 
-  // ── Doorways ──
   const doors: DoorSpec[] = [];
   const doorOnH = (room: Room, z: number) => {
     const a = rng.range(room.rect.minX + 60, room.rect.maxX - 60 - DW);
@@ -115,7 +106,6 @@ export function generateHouse(seed: string | number): HouseLayout {
   const doorRect = (d: DoorSpec): Rect => seg(d.axis, d.fixed, d.from, d.to, T);
   const doorways: Doorway[] = doors.map((d) => ({ rect: doorRect(d), rooms: d.rooms }));
 
-  // ── Walls ──
   const gapsFor = (axis: 'h' | 'v', fixed: number): Array<[number, number]> =>
     doors.filter((d) => d.axis === axis && d.fixed === fixed).map((d) => [d.from, d.to]);
   const wallRects: Rect[] = [
@@ -133,7 +123,6 @@ export function generateHouse(seed: string | number): HouseLayout {
   const exit: ExitDoor = { rect: exitRect, dir: { x: frontWest ? -1 : 1, z: 0 }, obstacleId: 'front_door', open: false };
   const frontDoor: Obstacle = { id: exit.obstacleId, kind: 'wall', rect: exitRect, height: HOUSE.wallHeight, clearance: 0 };
 
-  // ── Furniture ──
   const furniture: FurnitureInstance[] = [];
   const rugs: Rug[] = [];
   const debrisPlacements: DebrisPlacement[] = [];

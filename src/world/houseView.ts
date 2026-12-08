@@ -1,17 +1,3 @@
-/**
- * Renders a HouseLayout: floors, rugs, walls with baseboards, furniture and soft contact
- * shadows. The house's front door swings open once `layout.exit.open` is set, with a light
- * shaft marking the way out. Neighborhood layouts render their walls as a hedge, a grass
- * ground plane and painted road markings; the Region (seen from altitude: its unit is above 1 cm)
- * a wooded ridge edge and a floor that carries on into the haze; the Continent a coast, with the
- * sea past it reaching to the horizon (continentCoast.ts). Anything
- * between the camera and the Bunny (walls, the couch above a Speck) fades out so the Bunny stays visible.
- *
- * Draw-call budget: walls + furniture are baked into one StaticBatch (1 call + shadow), floors
- * are one mesh per floor material with world-space UVs, contact shadows are one mesh. While an
- * object fades it is hidden in the batch and its original (unbatched) meshes are drawn with
- * real transparency instead.
- */
 import {
   AdditiveBlending,
   Box3,
@@ -607,20 +593,6 @@ export class HouseView {
     this.launchHeight = beamH;
   }
 
-  /**
-   * The Globe's exit (in Globe units, on a map that wraps: HouseView.buildLaps clones it into the
-   * neighbouring laps, so nothing here moves or toggles per object; it animates through shared
-   * materials and texture offsets). The escape trajectory over the North Pole: a ribbon of chevrons
-   * on the Arctic ice leading north to the gate, a bar of light across the gate strip on the north
-   * bound, and a beam that leans north over the pole with rings streaming up it. Closed: amber
-   * chevrons pulse, the bar glows, no beam. Open: the chevrons turn cyan and stream north, the bar
-   * fades and the beam and its rings light up.
-   *
-   * The Solar System's exit, the heliopause gate on its north bound, reuses it as a placeholder
-   * (Act 8 groundwork): the same ribbon, bar and beam, drawn without fog or lights, so they still
-   * show after the Sun's light goes out. The Galaxy's intergalactic gate (north bound, out of the
-   * halo) reuses it too (Act 9 groundwork).
-   */
   private buildEscapeTrajectory(): void {
     const exit = this.layout.exit;
     if (!exit) return;

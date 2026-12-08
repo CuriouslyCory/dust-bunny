@@ -1,4 +1,3 @@
-/** This Area's own Hazard behaviour. The contract every Area keeps (units, sizes, spawn tables, director, boss arrival) is checked over AREA_ORDER in areaContract.test.ts. */
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../core/events';
 import {
@@ -23,7 +22,6 @@ import './content';
 
 const GLOBE_HAZARDS = ['debris_satellite', 'space_station', 'asat_laser', 'reentry_burn', 'globe_hurricane'];
 const ratio = 0.7;
-/** The orbit lanes on the placeholder map run along these z (src/world/globe.ts). */
 const MOON = ORBITAL_SWEEPER.moon.typeId;
 
 /** A Run on the Globe (400 × 200 units of 1,000 km, wraps east–west); the Bunny arrives at 0.85 units. */

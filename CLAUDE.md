@@ -6,6 +6,7 @@ A three.js roguelike where the player is a dust bunny that grows by absorbing fl
 
 - `pnpm dev`: Vite dev server (`/?debug&autostart&seed=x` for debug hooks)
 - `pnpm build`: `tsc --noEmit && vite build` → `dist/`
+- `pnpm lint:comments` checks for new TypeScript comments. After deleting comments, run `pnpm lint:comments --prune` to shrink the baseline.
 - `pnpm test`: Vitest unit tests (`pnpm typecheck` for types only)
 - `pnpm sim`: headless balance bot that prints Tier timings
 - `pnpm cap:sync`: native web build (`dist-native/`) → `cap sync` into `ios/` and `android/`; `pnpm cap:check` checks the bundled models; `pnpm cap:ios:test` / `pnpm cap:android:test` run the E2E test build on a simulator or emulator (see "Native apps" in `docs/architecture.md`)

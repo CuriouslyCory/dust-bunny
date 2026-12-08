@@ -26,7 +26,6 @@ export class SpatialHash<T extends Positioned> {
   }
 
   private static key(cx: number, cz: number): number {
-    // Supports coordinates in roughly ±1e9 cells; fine for a house floor.
     return (cx + 0x8000) * 0x10000 + (cz + 0x8000);
   }
 
@@ -101,7 +100,6 @@ export class SpatialHash<T extends Positioned> {
     return out;
   }
 
-  /** Items whose position lies inside the rectangle (inclusive). */
   queryRect(minX: number, minZ: number, maxX: number, maxZ: number, out: T[] = []): T[] {
     for (let cx = this.cellCoord(minX); cx <= this.cellCoord(maxX); cx++) {
       for (let cz = this.cellCoord(minZ); cz <= this.cellCoord(maxZ); cz++) {

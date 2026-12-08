@@ -1,22 +1,3 @@
-/**
- * Hazard extension point: registry, Hazard interface and the HazardManager System.
- * Implementations live next to this file (roomba.ts, lintRoller.ts, ...); install.ts
- * registers them all and wires the spawn director per Run.
- *
- * The HazardManager (a System) owns live Hazards: it calls update(), adds/removes their
- * object3d under run.entityRoot, and resolves Bunny contact generically:
- *   - hazard.size <= Bunny radius × absorbRatio → absorbed (growth via run.absorbMass,
- *     hazard.onAbsorbed, hazardRemoved {absorbed: true})
- *   - otherwise, if `manager.contactOverride` is set and returns true for it, that handled the
- *     contact (src/abilities: Tumble's Amass swallows small Hazards and stops charging bosses)
- *   - otherwise → hazard.onContact(run) (deal damage, knockback, suction... your call); while the
- *     Hazard ignores the Bunny (`ignoresBunnyFor`; ignoresBunny) it runs with `bunny.harmless`
- *     set, so it still separates its body but its hit lands nothing
- *   An `intangible` Hazard (the Expansion) never touches, so none of these apply to it.
- * Status effects (stun, clog, Grounded, Unnoticed) and boss Hits go through `manager.status`
- * (./status.ts), which the manager ticks once per frame before any Hazard updates.
- * Spawning policy is pluggable via `manager.director`.
- */
 import type { Object3D } from 'three';
 import { circleVsCircle, circleVsRect } from '../core/math';
 import { Registry } from '../core/registry';

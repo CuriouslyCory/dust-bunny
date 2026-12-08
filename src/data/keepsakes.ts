@@ -7,7 +7,6 @@
 
 /** Highest rarity (mythic). Rarities are 1 (common) … 5 (mythic). */
 export const MAX_RARITY = 5;
-/** Keepsake slots in a Loadout. */
 export const LOADOUT_SLOTS = 2;
 /** Most Keepsakes of one type and rarity a Hoard holds. */
 export const HOARD_STACK_MAX = 99;
@@ -262,7 +261,6 @@ export const KEEPSAKE_TYPES: readonly KeepsakeType[] = [
     },
     describe: (v) => `Always: knockback resistance +${pct(v('knockbackResistance'))}, suction −${pct(v('suction'))}; Amass damage taken −${pct(v('guard'))} more`,
   },
-  // --- Zap · Discharge ---
   {
     id: 'live_wire',
     characterId: 'zap',
@@ -431,7 +429,6 @@ export const KEEPSAKE_FLOORS = {
   amassMaxHold: 3.6,
 } as const;
 
-// --- Felting ---
 
 /** Keepsakes of one type and rarity felted into one of the next rarity. */
 export const FELT_INPUT = 3;
@@ -453,7 +450,6 @@ export function feltCeiling(bossesBeaten: readonly string[]): number {
   return best === 0 ? 0 : Math.min(MAX_RARITY, best + 1);
 }
 
-// --- Drops ---
 
 export const DROP_RULES = {
   /** Keepsakes per boss kill (random type and rarity from the boss's drop table, seeded). */
@@ -464,7 +460,6 @@ export const DROP_RULES = {
   firstKillChoices: 3,
 } as const;
 
-// --- Stat-touching types (for caps / envelope) ---
 
 /**
  * How a Keepsake effect changes a Bunny stat. `add` adds the Loadout total; `reduce` multiplies

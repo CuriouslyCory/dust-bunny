@@ -66,7 +66,6 @@
   }
 }
 
-/* ── Cheats panel ─────────────────────────────────────────── */
 .cheats-panel {
   width: min(640px, 100%);
 }
@@ -166,7 +165,6 @@
   }
 }
 
-/* ── Page-wide gags ───────────────────────────────────────── */
 .cheat-disco {
   animation: cheat-disco 4s linear infinite;
 }

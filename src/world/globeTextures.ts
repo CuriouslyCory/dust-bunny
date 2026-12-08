@@ -234,7 +234,6 @@ function cloudTexture(): Texture {
   return repeatTexture(c);
 }
 
-// ── The painted surface ──────────────
 
 /** Texture pixels per unit; distance-field cells per unit; ice drawn past each pole (units). */
 const PX = 4;
@@ -393,7 +392,6 @@ export function buildGlobeSurface(layout: HouseLayout): GlobeSurfaceView {
     return (a + (b - a) * tx + (c - a + (a - b - c + d) * tx) * tz) / Q;
   };
 
-  // ── Paint ──
   const tw = W * PX;
   const th = (D + 2 * M) * PX;
   const [colorCanvas, cctx] = canvas(tw, th);

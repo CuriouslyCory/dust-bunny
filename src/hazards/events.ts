@@ -1,4 +1,3 @@
-/** Hazard-related events, added to GameEvents by augmentation (see src/core/events.ts). */
 import type { StunCause } from './status';
 
 declare module '../core/events' {

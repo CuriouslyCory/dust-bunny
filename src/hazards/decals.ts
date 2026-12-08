@@ -1,8 +1,3 @@
-/**
- * Floor decals for Hazards: telegraph rings, sectors, lanes, puddles. Flat meshes a little
- * above the floor (rugs sit at y = 0.12), unlit, transparent, never writing depth.
- * Each decal owns its geometry and material; call dispose() when the Hazard goes away.
- */
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry, type BufferGeometry } from 'three';
 
 const DECAL_Y = 0.25;

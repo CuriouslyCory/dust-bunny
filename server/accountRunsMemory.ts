@@ -1,11 +1,3 @@
-/**
- * An in-memory store for the Account's Runs (server/accountRuns.ts), for tests: the same rows as
- * server/accountRunsPostgres.ts keeps, in maps, with the same lock and transaction semantics (one
- * write per Account at a time; a throw undoes its writes). Snapshots and stats are copied through
- * JSON on the way in and out, as a `jsonb` column does.
- *
- *   const runs = createAccountRuns(new MemoryAccountRunStore());
- */
 import type { RunCredit } from '../src/shared/runCredit.js';
 import type { AccountRunRows, AccountRunStore, HolderRow, NewCredit, SlotRow } from './accountRuns.js';
 
@@ -31,7 +23,6 @@ const json = <T>(v: T): T => (v === null || v === undefined ? v : (JSON.parse(JS
 const toRunCredit = (c: StoredCredit): RunCredit => ({ id: c.id, runKey: c.runKey, reason: c.reason, stats: json(c.stats), creditedAt: new Date(c.creditedAt).toISOString() });
 
 export interface MemoryAccountRunStoreOptions {
-  /** The store's clock (ms): update and credit times, retention. */
   now?: () => number;
 }
 
@@ -51,7 +42,7 @@ export class MemoryAccountRunStore implements AccountRunStore {
       try {
         return await fn(this.rowsOf(userId));
       } catch (err) {
-        this.accounts.set(userId, before); // rolled back
+        this.accounts.set(userId, before);
         throw err;
       }
     };
@@ -65,27 +56,22 @@ export class MemoryAccountRunStore implements AccountRunStore {
     return fn(this.rowsOf(userId));
   }
 
-  /** The Account was deleted (server/accountDeletion.ts): its rows go with the user row, as `ON DELETE CASCADE` takes them. */
   deleteAccount(userId: string): void {
     this.accounts.delete(userId);
   }
 
-  // --- Inspection, for tests ---
 
-  /** The Account's slot as stored, or null. */
   slotOf(userId: string): SlotRow | null {
     const s = this.accounts.get(userId)?.slot;
     return s ? { ...json(s), updatedAt: new Date(s.updatedAt) } : null;
   }
 
-  /** The Account's holder records, by Run key. */
   holdersOf(userId: string): Record<string, HolderRow> {
     const out: Record<string, HolderRow> = {};
     for (const [k, h] of this.accounts.get(userId)?.holders ?? []) out[k] = { lease: h.lease, ended: h.ended };
     return out;
   }
 
-  /** The Account's ledger, oldest first. */
   creditsOf(userId: string): RunCredit[] {
     return (this.accounts.get(userId)?.credits ?? []).map(toRunCredit);
   }

@@ -1,8 +1,3 @@
-/**
- * Shared Hazard helpers: movement with wall/furniture collision, shelter checks, suction,
- * damage + knockback, aim targets (the Bunny, or Lint's Decoy as a Lure), angles.
- * Headless-safe (no DOM / WebGL).
- */
 import { circleVsCircle, circleVsRect, clamp, rectContains } from '../core/math';
 import type { Rng } from '../core/rng';
 import type { Bunny } from '../entities/bunny';

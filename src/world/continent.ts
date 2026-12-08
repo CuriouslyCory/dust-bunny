@@ -1,30 +1,3 @@
-/**
- * Seeded continent generator (the area after the region), seen from the stratosphere. Pure data,
- * same shape as a house floor (HouseLayout). World units are the Continent's: 1 unit = 10 km
- * (`AREAS.continent.unit`); the Bunny leaps to 0.85 units on arrival (`AREAS.continent.arrivalRadius`)
- * and absorbs the Ice Sheet at ≈3–4.
- *
- * Layout (north is −Z): a landmass ringed by sea. The coast (`layout.walls`, ids `coast<i>`) is the
- * sea itself: a band along every edge with bays and headlands, a gulf in the south, a bay in the
- * west and cut-off corners, drawn as ocean by the view. Zones are painted on a 1-unit grid (plains
- * underneath, then tundra along the north, desert in the south-west, a mountain belt (the
- * cordillera) down the middle with two passes, a south-east range and northern highlands, a lake
- * district in the north-east, ruined cities, and three rivers on top) and merged into rects.
- *
- * Rivers are `rivers` zones, one feature per reach in course order (`riverA0`, `riverA1`, … from
- * source to mouth; a reach whose corner a later reach painted over also has `riverA0.1` …): A
- * drains the lake district south and east to the east coast, B is the great river from the tundra
- * south through the west plains and the desert to the south coast, C drains the lake district north
- * to the Arctic coast. `layout.routes` carries the same courses as polylines (kind 'river') plus
- * glacier lanes (kind 'glacier') running south from the north coast across the tundra.
- *
- * Mountain ranges are permanent obstacles (furniture `continent_range` in the cordillera and the
- * south-east range, `continent_massif` in the northern highlands; `mountainObstacleIds`), a
- * Bunny-wide `obstacleGap` from each other and from the sea. The exit (`layout.exit`) is the launch
- * corridor up to orbit: a stretch of the Arctic shore in the middle third of the north coast, barred
- * until the Ice Sheet is absorbed; touching it once open leaves for the Globe. The Bunny arrives at
- * the east edge, rolling west from the Region.
- */
 import type { Rect } from '../core/math';
 import { expandRect, rect, rectContains } from '../core/math';
 import { Rng } from '../core/rng';
@@ -155,7 +128,6 @@ export function generateContinent(seed: string | number): HouseLayout {
   /** Depth of the north coast at x (how far the sea reaches south there). */
   const northCoast = (x: number) => Math.max(0, ...sea.filter((s) => s.minZ < 0 && x >= s.minX && x < s.maxX).map((s) => s.maxZ));
 
-  // ── The exit: the launch corridor up to orbit, a strip of the Arctic shore in the middle of the north coast ──
   const exit: ExitDoor = (() => {
     const erng = root.fork('continent:exit');
     const hw = C.exitWidth / 2;
@@ -182,7 +154,6 @@ export function generateContinent(seed: string | number): HouseLayout {
     }
   }
 
-  // ── Desert in the south-west ──
   const desertE = rng.int(62, 72);
   {
     const f = grid.feature('desert', 'desert');
@@ -253,7 +224,6 @@ export function generateContinent(seed: string | number): HouseLayout {
   addLake(rect(64, 16, 84, 28), [5, 8], [3, 5]);
   addLake(rect(18, 60, 64, 86), [6, 10], [4, 7]);
 
-  // ── Rivers (courses first; painted last, over everything else) ──
   const rivers: Array<{ id: string; points: Point[] }> = [];
   {
     // A: from the southernmost district lake south, then east to the east coast below the arrival.
@@ -325,7 +295,6 @@ export function generateContinent(seed: string | number): HouseLayout {
   const rooms = grid.rooms();
   spawn.roomId = rooms.find((r) => rectContains(r.rect, spawn.x, spawn.z))!.id;
 
-  // ── The coast: the sea is the edge; the launch gate bars the corridor until the Ice Sheet falls (an obstacle, not a wall) ──
   const walls: Obstacle[] = sea.map((r, i) => ({ id: `coast${i}`, kind: 'wall', rect: r, height: 0.3, clearance: 0 }));
   const gate: Obstacle = { id: exit.obstacleId, kind: 'wall', rect: exit.rect, height: 0.3, clearance: 0 };
 
