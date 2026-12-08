@@ -9,7 +9,7 @@ Use the requested scope or a coherent batch of remaining comments. Inventory act
 
 - **Tautology**. Delete prose that repeats names, types, assertions, or nearby operations.
 - **Stale**. Check the claim against the current code and delete obsolete guidance.
-- **Excuse**. Verify the underlying shortcut. Use the repository's tracker convention in [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md) to find an existing issue or file one when authorized. Record the current behavior, its cost, and a way to verify the fix. Then delete the comment.
+- **Excuse**. Verify the underlying shortcut. Use the repository's tracker convention in [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md) to find an existing issue or file one when authorized. The issue should capture the current behavior, its cost, and a way to verify the fix. Keep the comment until an issue records the debt.
 - **Decision Record**. Add the reason, trade-off, and invariant to a relevant ADR or write a new one. Delete the source comment after its meaning is captured. For example, record why a transaction locks an Account before inspecting a nullable slot.
 
 Preserve executable directives, required notices, and generated files that need to stay in sync with upstream tooling. Keep mixed-purpose comments until their relevant details have a destination. Remove whole comment-only lines when safe and preserve whitespace where a comment separates tokens.
