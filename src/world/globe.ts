@@ -1,35 +1,3 @@
-/**
- * Seeded globe generator (the area after the continent): the Earth seen from orbit, laid out as a
- * flat map that wraps east–west (`layout.wrapX`: roll off the east edge, arrive from the west; see
- * src/world/wrap.ts). Pure data, same shape as a house floor (HouseLayout). World units are the
- * Globe's: 1 unit = 1,000 km (`AREAS.globe.unit`); the Bunny leaps to 0.85 units on arrival
- * (`AREAS.globe.arrivalRadius`) and absorbs the Orbital Sweeper at ≈3–4.
- *
- * The map is an equirectangular Earth (north is −Z; x = longitude from 180° W, z = latitude from
- * 90° N), stylised and ten times the real size so a 6-unit Bunny still has a planet to roll on:
- * the continents are hand-drawn outlines (`SHAPES`), each nudged by the seed and their coasts
- * warped by seeded noise, so every Run gets a slightly different but recognisable Earth. Inland
- * seas (the Mediterranean, the Black Sea, the Caspian, the Baltic, Hudson Bay) are cut out; the
- * Arctic sea ice and Antarctica are wandering bands along the poles, Greenland and the Antarctic
- * Peninsula ice. `globeSurface(seed, q)` rasterises that land at any resolution: the generator
- * paints zones from it at 1 cell per unit and the view (globeTextures.ts) the coastlines at 2.
- *
- * Zones: `landmasses` (one feature per continent or large island), `archipelagos` (island chains:
- * the islands and the shallows round them: the Caribbean, the Malay Archipelago, the Pacific
- * chains), `shelves` (shallow sea within `shelfWidth` of land, and the inland seas), `icecaps` and
- * `oceans` (the rest). The International Date Line runs down the seam: everything within
- * `seamMargin` of it is open ocean (or polar ice), and the only obstacle is the exit's gate (the
- * poles are the bounds), so collision never needs to look across the seam. The exit
- * (`layout.exit`) is the escape trajectory to the Solar System: a strip of the north bound north of
- * Europe or Africa, barred by `escape_gate` until the Orbital Sweeper falls.
- *
- * Size: half a lap (240 units) stays beyond the widest view of a 6-unit Tier 15 Bunny (camera
- * distance 29 × 6 = 174; a 16:9 view reaches ≈1.25 × that sideways at the top of the screen), so
- * the wrap System's lap moves stay off screen. `layout.routes` carries the orbit lanes (kind
- * 'orbit'): straight east–west lines across the whole map that a lane Hazard can follow round the
- * planet. `layout.debrisPlacements` puts a few Moons out in the open oceans (the Orbital Sweeper is
- * stunned by them) and the Great Barrier Reef off Australia.
- */
 import { rect, rectContains } from '../core/math';
 import { Rng } from '../core/rng';
 import type { DebrisPlacement, ExitDoor, FloorMaterialId, GlobeZoneType, HouseLayout, MapRoute, Obstacle } from './types';
@@ -628,13 +596,11 @@ export function generateGlobe(seed: string | number): HouseLayout {
     if (best) place('great_reef', best[0], best[1]);
   }
 
-  // ── Orbit lanes: east–west lines across the whole lap ──
   const routes: MapRoute[] = [0.3, 0.5, 0.7].map((f, i) => {
     const z = Math.round(D * f) + 0.5 + (i === 1 ? 7 : 0);
     return { id: `orbit${i}`, kind: 'orbit', points: [{ x: 0, z }, { x: W, z }], width: G.laneWidth };
   });
 
-  // ── The exit: the escape trajectory, a strip of the North Pole's edge (the map's north bound) ──
   const exit: ExitDoor = (() => {
     const erng = root.fork('globe:exit');
     const cx = Math.round(lonToX(erng.range(G.exitLon[0], G.exitLon[1])));

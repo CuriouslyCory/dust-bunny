@@ -121,9 +121,7 @@ def S(key):
     return mat(key, color, rough, metal, emit, strength)
 
 
-# --------------------------------------------------------------------------
 # Shared helpers
-# --------------------------------------------------------------------------
 
 _ND = [Vector(v).normalized() for v in
        ((0.8, 0.3, 0.5), (-0.4, 0.9, 0.2), (0.1, -0.5, 0.85),
@@ -391,9 +389,7 @@ def _lumpy_rock(p, center, radii, seed, subdiv=2, crater_n=5, lump=0.13,
     return _ico(p, subdiv, classify, center, radii, disp, rot)
 
 
-# --------------------------------------------------------------------------
 # Hazards
-# --------------------------------------------------------------------------
 
 def rogue_asteroid():
     RC = 40.0
@@ -749,9 +745,7 @@ def the_sun():
     return m
 
 
-# --------------------------------------------------------------------------
 # Debris props
-# --------------------------------------------------------------------------
 
 def asteroid():
     m = Model("asteroid", f"{PROP_NOTE} A lumpy, cratered potato of grey-"

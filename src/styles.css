@@ -5,7 +5,6 @@
  * Screen-specific CSS: src/ui/screens.css · HUD: src/ui/hud.css · touch: src/input/touch.css
  */
 :root {
-  /* Palette */
   --cocoa-900: #2a1d17;
   --cocoa-800: #3b2a22;
   --cocoa-700: #4d382d;
@@ -31,7 +30,6 @@
   --danger: #e24b3b;
   --focus: #3c8de0;
 
-  /* Type */
   --font-display: 'Fredoka', ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
   --font-body: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --fs-xs: 12px;
@@ -42,7 +40,6 @@
   --fs-2xl: clamp(24px, min(6vw, 7vh), 40px);
   --fs-logo: clamp(52px, 13vw, 104px);
 
-  /* Shape & depth */
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 26px;
@@ -52,14 +49,12 @@
   --shadow-lg: 0 24px 60px rgba(30, 18, 12, 0.4), 0 6px 16px rgba(30, 18, 12, 0.2);
   --press: 5px;
 
-  /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-fast: 120ms;
   --dur-med: 240ms;
   --dur-slow: 480ms;
 
-  /* Safe areas */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -109,7 +104,6 @@ body {
   display: none !important;
 }
 
-/* ── Screens & panels ─────────────────────────────────────── */
 .screen {
   position: absolute;
   inset: 0;
@@ -237,7 +231,6 @@ body {
   min-width: 140px;
 }
 
-/* ── Buttons ──────────────────────────────────────────────── */
 .btn {
   --btn-bg: var(--paper-2);
   --btn-fg: var(--ink);
@@ -345,7 +338,6 @@ body {
   --press: 3px;
 }
 
-/* ── Menus ────────────────────────────────────────────────── */
 .menu {
   display: flex;
   flex-direction: column;
@@ -366,7 +358,6 @@ body {
   --press: 4px;
 }
 
-/* ── Form fields ──────────────────────────────────────────── */
 .field {
   display: grid;
   align-items: center;
@@ -545,7 +536,6 @@ kbd {
   box-shadow: 0 3px 0 var(--paper-3), inset 0 0 0 2px var(--line);
 }
 
-/* ── Misc ─────────────────────────────────────────────────── */
 /* Keyboard shortcut hints: hidden on touch devices. */
 .touch .key-hint {
   display: none;

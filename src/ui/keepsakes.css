@@ -170,7 +170,6 @@
   opacity: 0.7;
 }
 
-/* --- Under the Couch --- */
 
 .utc {
   width: min(980px, 96vw);
@@ -406,7 +405,6 @@
   text-align: center;
 }
 
-/* --- Narrator caption --- */
 
 .story-caption {
   position: absolute;

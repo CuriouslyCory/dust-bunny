@@ -264,7 +264,6 @@ function wheel(g: Object3D, x: number, y: number, z: number, radius: number, wid
   return w;
 }
 
-// ── Neighborhood Hazards ──
 
 function roboMower(): Object3D {
   const g = new Group();

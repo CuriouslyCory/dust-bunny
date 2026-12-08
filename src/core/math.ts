@@ -73,7 +73,6 @@ export function circleVsRect(cx: number, cz: number, r: number, box: Rect): Push
     const nz = dz / d;
     return { x: nx * depth, z: nz * depth, nx, nz, depth };
   }
-  // Centre inside the box: push out along the axis of least penetration.
   const left = cx - box.minX;
   const right = box.maxX - cx;
   const top = cz - box.minZ;

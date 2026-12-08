@@ -60,6 +60,7 @@ jobs:
           java-version: 21
           cache: gradle
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint:comments
       # The website build too: type checks, and fails if E2E code leaked into a release build.
       - run: pnpm build
       - run: pnpm cap:build

@@ -133,7 +133,6 @@ export function scoreTierForRadius(radius: number): number {
   return t;
 }
 
-// ---------------------------------------------------------------------------------------
 // Area boards: one entry per Area a Run clears (see docs/architecture.md, Leaderboard).
 
 /** Area ids, in Run order, mirrored from `AREA_ORDER` in `src/world/types.ts` (test-synced). */

@@ -36,12 +36,9 @@ import { hazardRegistry, type HazardDef } from './index';
 import { RoboVac9000 } from './robovac';
 import { scatterDebris } from './shed';
 
-/** Furniture def ids starting with this are mountain ranges (they stun the Ice Sheet's charges). */
 export const MOUNTAIN_RANGE_PREFIX = 'mountain';
-/** Any furniture standing in a zone of this type also counts (the placeholder map's massifs). */
 export const MOUNTAIN_ZONE: RoomType = 'mountains';
 
-/** True if `o` is a mountain range: furniture with a `mountain…` def id, or standing in a `mountains` zone. */
 export function isMountainRange(house: HouseLayout, o: Obstacle): boolean {
   if (o.kind !== 'furniture' || !o.furnitureId) return false;
   const f = house.furniture.find((i) => i.id === o.furnitureId);
@@ -49,7 +46,6 @@ export function isMountainRange(house: HouseLayout, o: Obstacle): boolean {
   return f.defId.startsWith(MOUNTAIN_RANGE_PREFIX) || MOUNTAIN_OBSTACLE_DEFS.includes(f.defId) || roomAt(house, f.x, f.z)?.type === MOUNTAIN_ZONE;
 }
 
-/** True if a disc at (x, z), grown by `slack`, touches a mountain range that blocks a Hazard of `height`. */
 export function touchesMountainRange(house: HouseLayout, x: number, z: number, radius: number, height: number, slack = 0.05): boolean {
   for (const o of house.obstacles) {
     if (hazardBlockedBy(o, height) && circleVsRect(x, z, radius + slack, o.rect) && isMountainRange(house, o)) return true;
@@ -74,7 +70,6 @@ export class IceSheet extends RoboVac9000 {
   private readonly ice: IceSheetTuning;
   /** Seconds until each front corner (`calving_l`, `calving_r`) has a chunk to calve again. */
   readonly regrow: [number, number] = [0, 0];
-  /** Icebergs calved so far (corner calvings and hit pieces). */
   calved = 0;
   private nextCorner = 0;
 
@@ -153,7 +148,6 @@ export class IceSheet extends RoboVac9000 {
     }
   }
 
-  /** Hit pieces are icebergs. */
   protected override scatterParts(run: Run, count: number, size: number, inner: number, outer: number): void {
     const type = run.debris.types.find((t) => t.id === CALVED_ICEBERG_ID);
     if (!type) {

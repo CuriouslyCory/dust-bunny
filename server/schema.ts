@@ -28,7 +28,6 @@ export const SCHEMA_PROBE = `SELECT to_regclass('public.player_progress') IS NOT
             OR (table_name = 'saved_runs' AND column_name = 'ended_at'))) AS ready`;
 
 export const SCHEMA: readonly string[] = [
-  // --- Better Auth (accounts and sessions) ---
   `CREATE TABLE IF NOT EXISTS "user" (
     "id" text NOT NULL PRIMARY KEY,
     "name" text NOT NULL,
@@ -78,7 +77,6 @@ export const SCHEMA: readonly string[] = [
   // rows match, which concurrent OAuth callbacks could otherwise create.
   `CREATE UNIQUE INDEX IF NOT EXISTS "account_provider_account_idx" ON "account" ("providerId", "accountId")`,
 
-  // --- Leaderboard ---
   `CREATE TABLE IF NOT EXISTS leaderboard_scores (
     id bigserial PRIMARY KEY,
     name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 16),
@@ -100,12 +98,10 @@ export const SCHEMA: readonly string[] = [
   `CREATE INDEX IF NOT EXISTS leaderboard_scores_score_idx ON leaderboard_scores (score DESC, id)`,
   `CREATE INDEX IF NOT EXISTS leaderboard_scores_character_idx ON leaderboard_scores (character, score DESC, id)`,
   `CREATE INDEX IF NOT EXISTS leaderboard_scores_ip_idx ON leaderboard_scores (ip_hash, created_at)`,
-  // Client-generated Run id: posting the same Run twice (a retry, auto-post plus manual) returns the first entry.
   `ALTER TABLE leaderboard_scores ADD COLUMN IF NOT EXISTS run_id text`,
   `CREATE UNIQUE INDEX IF NOT EXISTS leaderboard_scores_run_idx ON leaderboard_scores (run_id) WHERE run_id IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS leaderboard_scores_user_idx ON leaderboard_scores (user_id, score DESC) WHERE user_id IS NOT NULL`,
 
-  // --- Area boards: one row per Area a Run cleared ---
   `CREATE TABLE IF NOT EXISTS area_scores (
     id bigserial PRIMARY KEY,
     area text NOT NULL,
@@ -127,14 +123,10 @@ export const SCHEMA: readonly string[] = [
   `CREATE INDEX IF NOT EXISTS area_scores_ip_idx ON area_scores (ip_hash, created_at)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS area_scores_run_idx ON area_scores (run_id, area) WHERE run_id IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS area_scores_user_idx ON area_scores (user_id, area, score DESC) WHERE user_id IS NOT NULL`,
-  // The Run's Loadout: [{ type, rarity }] (0–2 Keepsakes; rows from before rarities hold { type, grade }, 1–10,
-  // read as rarities by parseLoadout); NULL for entries from clients before Keepsakes.
   `ALTER TABLE leaderboard_scores ADD COLUMN IF NOT EXISTS loadout jsonb`,
   `ALTER TABLE area_scores ADD COLUMN IF NOT EXISTS loadout jsonb`,
-  // Universes the player had ended when the Run was posted (a Universe victory counts itself); NULL for older clients.
   `ALTER TABLE leaderboard_scores ADD COLUMN IF NOT EXISTS universes integer`,
 
-  // --- Cloud save (Fluff, Upgrades, Keepsake Hoards, Loadouts, stats) for signed-in players ---
   `CREATE TABLE IF NOT EXISTS player_progress (
     user_id text PRIMARY KEY REFERENCES "user" ("id") ON DELETE CASCADE,
     fluff integer NOT NULL CHECK (fluff >= 0),
@@ -145,17 +137,10 @@ export const SCHEMA: readonly string[] = [
     universes integer NOT NULL DEFAULT 0 CHECK (universes >= 0),
     updated_at timestamptz NOT NULL DEFAULT now()
   )`,
-  // Tables created before Keepsakes: each Character's Hoard and bosses beaten.
   `ALTER TABLE player_progress ADD COLUMN IF NOT EXISTS characters jsonb NOT NULL DEFAULT '{}'`,
-  // Tables created before Act 9: Universe victories (only ever goes up).
   `ALTER TABLE player_progress ADD COLUMN IF NOT EXISTS universes integer NOT NULL DEFAULT 0 CHECK (universes >= 0)`,
-  // Tables created before Loadouts synced: each Character's remembered Loadout (NULL until a client sends them).
   `ALTER TABLE player_progress ADD COLUMN IF NOT EXISTS loadouts jsonb`,
 
-  // --- The Account's saved Run (api/saved-run.ts): one per player, held by one device at a time ---
-  // run_key names the Run (RunSnapshot.runKey); lease is whoever holds it now; snapshot (with its
-  // version) is NULL while a device is playing it. Taking it moves the lease; ending it sets ended_at
-  // (the row stays until another Run is stored, so a late upload of the ended Run is refused).
   `CREATE TABLE IF NOT EXISTS saved_runs (
     user_id text PRIMARY KEY REFERENCES "user" ("id") ON DELETE CASCADE,
     run_key text NOT NULL,
@@ -165,12 +150,8 @@ export const SCHEMA: readonly string[] = [
     ended_at timestamptz,
     updated_at timestamptz NOT NULL DEFAULT now()
   )`,
-  // Tables created before ended Runs kept their row.
   `ALTER TABLE saved_runs ADD COLUMN IF NOT EXISTS ended_at timestamptz`,
 
-  // --- The Run credit ledger (api/run-credit.ts, docs/adr/0003) ---
-  // One row per Run a signed-in player is credited for; the only record that a Run is credited.
-  // Written by the holder's claim, or by the server replacing or abandoning a stored copy.
   `CREATE TABLE IF NOT EXISTS run_credits (
     id bigserial PRIMARY KEY,
     user_id text NOT NULL REFERENCES "user" ("id") ON DELETE CASCADE,
@@ -182,12 +163,7 @@ export const SCHEMA: readonly string[] = [
     UNIQUE (user_id, run_key)
   )`,
   `CREATE INDEX IF NOT EXISTS run_credits_user_idx ON run_credits (user_id, id DESC)`,
-  // The newest Run keys whose credit the stored progress copy holds (NULL: a row from before the ledger).
   `ALTER TABLE player_progress ADD COLUMN IF NOT EXISTS credited_runs jsonb`,
-  // Who holds each Run (server/accountRuns.ts): the lease it was last stored or taken under, and
-  // ended_at once it is over. Outlives the saved_runs slot, which only shows the last Run stored.
-  // ended_at with no run_credits row: a client from before the ledger ended and credited it itself.
-  // Pruned per Account on a store: older than HOLDER_RETENTION_DAYS, or past the newest HOLDER_KEEP.
   `CREATE TABLE IF NOT EXISTS run_holders (
     user_id text NOT NULL REFERENCES "user" ("id") ON DELETE CASCADE,
     run_key text NOT NULL,

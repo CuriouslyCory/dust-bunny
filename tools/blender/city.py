@@ -13,9 +13,7 @@ FRONT = (90, 0, 0)   # prism(): front profile (x, z) extruded along Y
 AXLE = (0, 90, 0)    # cyl(): axis along X (wheels)
 
 
-# --------------------------------------------------------------------------
 # Shared helpers
-# --------------------------------------------------------------------------
 
 def _wheel(b, x, y, r, w, z=None, hub=None, hub_mat="metal", segs=16,
            bevel=0.0):
@@ -78,12 +76,10 @@ def _brows_and_lights(b, x, y, z, w, sx, frame):
           rot=(0, -sx * 24, 0))
 
 
-# --------------------------------------------------------------------------
 # Building helpers. Buildings fill their footprint box exactly: the outermost
 # trim (corner piers, bands, sills, parapets, awning edges) reaches the
 # footprint edge and nothing goes past it, so "fit": "xz" scales them by 1.
 # Wall surfaces sit 10 cm inside the edge so windows can be set into them.
-# --------------------------------------------------------------------------
 
 def _win(b, pos, rotz, w, h, frame, glass, fw=8, cross=False):
     """Window whose wall's outer bound (the footprint edge) passes through
@@ -123,9 +119,7 @@ def _ring(b, hw, hd, z, h, mat, t=10):
     b.boxb((t, 2 * hd - 2 * t, h), (hw - t / 2, 0, z), mat)
 
 
-# --------------------------------------------------------------------------
 # Buildings (furniture, "fit": "xz")
-# --------------------------------------------------------------------------
 
 def building_office():
     m = Model("building_office", "Glass-and-steel office tower. Fills the "
@@ -513,9 +507,7 @@ def building_brick():
     return m
 
 
-# --------------------------------------------------------------------------
 # City hazards (true gameplay size, "fit": "none", "collapse": true)
-# --------------------------------------------------------------------------
 
 def floor_scrubber():
     m = Model("floor_scrubber", "Ride-on sidewalk scrubber, front +Z. brush "
@@ -832,9 +824,7 @@ def garbage_truck():
     return m
 
 
-# --------------------------------------------------------------------------
 # City props (instanced Debris)
-# --------------------------------------------------------------------------
 
 def taxi():
     m = Model("taxi", "Yellow sedan cab with a roof sign and checker band, "

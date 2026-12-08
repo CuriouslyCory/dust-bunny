@@ -139,9 +139,7 @@ def G(key):
     return mat(key, color, rough, metal, emit, strength)
 
 
-# --------------------------------------------------------------------------
 # Shared helpers
-# --------------------------------------------------------------------------
 
 def _rot_to(d):
     """Euler (degrees) that turns local +Z onto direction d."""
@@ -306,9 +304,7 @@ def _sparkle(p, centre, r, material, z=0.0):
     _surface(p, rows, lambda i, j, c: material, wrap=True, orient="up")
 
 
-# --------------------------------------------------------------------------
 # Hazards
-# --------------------------------------------------------------------------
 
 def black_hole():
     R, C = 36.0, 48.0
@@ -641,9 +637,7 @@ def sagittarius_a():
     return m
 
 
-# --------------------------------------------------------------------------
 # Debris props
-# --------------------------------------------------------------------------
 
 def red_dwarf():
     m = Model("red_dwarf", f"{PROP_NOTE} A small red star: a mottled red "

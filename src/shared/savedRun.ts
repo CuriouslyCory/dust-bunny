@@ -1,16 +1,5 @@
-/**
- * The saved Run as the client and the Vercel functions both see it (api/saved-run.ts): the
- * snapshot version, its migrations and the checks the server runs before it stores a signed-in
- * player's saved Run. The full validation (Characters, Areas, every field) is `parseRunSnapshot`
- * in src/game/snapshot.ts, which imports game data the API build doesn't carry; the client runs it
- * on everything it reads back. Pure and dependency-free (see the note in `./score.ts`).
- *
- * Versions follow docs/adr/0001: a snapshot from an older version is migrated to this one
- * (`migrateRunSnapshot`), never dropped; one from a newer version is kept as it is, unread.
- */
 import { parseLoadout } from './keepsakes.js';
 
-/** The `RunSnapshot` shape's version (src/game/snapshot.ts). Bump it, with a migration, for any change an older reader would misread. */
 export const SNAPSHOT_VERSION = 1;
 
 /**
@@ -21,7 +10,6 @@ export const SNAPSHOT_VERSION = 1;
  */
 export const MAX_SAVED_RUN_BYTES = 32_768;
 
-/** Leases (hand-off ids) and Run keys: random ids, or legacy keys like `lb:…` / `seed:…`. */
 const MAX_ID_LENGTH = 200;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -30,29 +18,17 @@ export function isSavedRunId(v: unknown): v is string {
   return typeof v === 'string' && v.length > 0 && v.length <= MAX_ID_LENGTH;
 }
 
-/** A stored snapshot's version (null: not a snapshot at all). */
 export function snapshotVersion(raw: unknown): number | null {
   return isObj(raw) && Number.isInteger(raw.version) && (raw.version as number) >= 1 ? (raw.version as number) : null;
 }
 
-/** True for a snapshot written by a newer build than this one: keep it, don't read or replace it. */
 export function isNewerSnapshot(raw: unknown): boolean {
   const v = snapshotVersion(raw);
   return v !== null && v > SNAPSHOT_VERSION;
 }
 
-/**
- * One step per older version: `MIGRATIONS[v]` turns a version-`v` snapshot into version `v + 1`.
- * Empty while version 1 is the only one; add the step (and a test with a stored example of the old
- * shape) with the next bump.
- */
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {};
 
-/**
- * Brings an older snapshot up to `SNAPSHOT_VERSION` (a copy; the input is untouched). This
- * version's and newer ones come back as they are. Null when it isn't a snapshot, or an older
- * version has no migration (a bug: every bump must add one).
- */
 export function migrateRunSnapshot(raw: unknown): Record<string, unknown> | null {
   const v = snapshotVersion(raw);
   if (v === null || !isObj(raw)) return null;
@@ -66,20 +42,12 @@ export function migrateRunSnapshot(raw: unknown): Record<string, unknown> | null
   return s;
 }
 
-/** A `PUT /api/saved-run` body, checked. */
 export interface SavedRunUpload {
   runKey: string;
   lease: string;
-  /** The lease held before a take the caller hasn't heard back about (it may or may not have landed). */
   prevLease?: string;
-  /** Migrated to `SNAPSHOT_VERSION` when it was older; a newer one exactly as sent. */
   snapshot: Record<string, unknown>;
   version: number;
-  /**
-   * The client credits Runs through the ledger (docs/adr/0003): a different Run this upload
-   * replaces is recorded in `run_credits` by the server. Without it (a client from before the
-   * ledger) the caller credits the returned `replaced` copy itself, as before.
-   */
   ledger?: boolean;
 }
 
@@ -87,11 +55,6 @@ export type SavedRunCheck<T> = { ok: true; value: T } | { ok: false; message: st
 
 const fail = (message: string, field?: string): { ok: false; message: string; field?: string } => ({ ok: false, message, field });
 
-/**
- * The checks the server can make without game data: the ids, a snapshot of a known version for
- * the same Run, and (for this version) its basic fields and a Loadout `parseLoadout` accepts. A
- * newer version is accepted as it is (only its version and `runKey` are read).
- */
 export function validateSavedRunUpload(body: unknown): SavedRunCheck<SavedRunUpload> {
   if (!isObj(body)) return fail('Body must be an object.');
   if (!isSavedRunId(body.runKey)) return fail('runKey must be a non-empty string.', 'runKey');
@@ -122,13 +85,10 @@ export function validateSavedRunUpload(body: unknown): SavedRunCheck<SavedRunUpl
   };
 }
 
-/** A `POST /api/saved-run` (take) or `DELETE /api/saved-run` body. */
 export interface SavedRunClaim {
   runKey: string;
   lease: string;
-  /** Take only: the lease the caller holds from now on. */
   newLease?: string;
-  /** End only: also matches this lease (an unconfirmed take, see `SavedRunUpload.prevLease`). */
   prevLease?: string;
 }
 
@@ -149,14 +109,10 @@ export function validateSavedRunClaim(body: unknown, needNewLease: boolean): Sav
   };
 }
 
-/** What `GET /api/saved-run` (and a refused take) says about the Account's saved Run row. */
 export interface ServerSavedRun {
   runKey: string;
-  /** Whoever holds the Run now. */
   lease: string;
-  /** The stored snapshot's version (null while a device is playing it). */
   version: number | null;
-  /** The stored snapshot (null while a device is playing it: taken, not stored again yet). */
   snapshot: Record<string, unknown> | null;
   updatedAt: string;
 }

@@ -1,8 +1,3 @@
-/**
- * Bakes a hierarchy of meshes (procedural or GLB) into one indexed BufferGeometry with
- * per-vertex material data, so many differently coloured parts can share a single draw call.
- * Used by the static house batch (houseView) and by GLB-backed Debris (debrisGeometry).
- */
 import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, type Material, type Object3D } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 

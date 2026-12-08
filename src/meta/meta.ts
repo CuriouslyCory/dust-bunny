@@ -283,7 +283,6 @@ export class MetaProgress {
     return this.store.data.universes + (endsUniverse(e) && !this.credited(e.runKey) ? 1 : 0);
   }
 
-  // --- Keepsakes ---
 
   /** A Character's Hoard and bosses beaten (an empty one if it has none yet). Read-only view. */
   hoardOf(characterId: string): Readonly<CharacterHoard> {

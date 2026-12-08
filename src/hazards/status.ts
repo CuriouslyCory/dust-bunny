@@ -1,26 +1,3 @@
-/**
- * Hazard status effects and the boss Hit ledger. One instance per Run, owned by the HazardManager
- * (`run.hazards.status`); it is the only module that writes a Hazard's status timers.
- *
- * Timers (seconds, read-only fields on Hazard; 0 when the effect is off):
- *   - `stunnedFor`        Stun: no movement or attacks (`stun`, any cause).
- *   - `cloggedFor`        Clog: the Decoy's or a Lint Trail streak's (`clog`; Lint's Perks read it).
- *   - `groundedFor`       Grounded: a boss a Discharge stunned can't be Discharged again (`ground`).
- *   - `ignoresBunnyFor`   Unnoticed: the Hazard ignores the Bunny (`ignoreBunny`; see ignoresBunny).
- * A new effect on a running one never shortens it. The manager calls `tick` once per frame, before
- * any Hazard updates, so every timer counts down in any Run built with createRun, whichever
- * gameplay Systems are installed. A clog that runs out on a live Hazard emits `hazardUnclogged`.
- *
- * Boss Hit ledger (Hazards whose def is a `boss`), the same rules for every stun cause:
- *   - every accepted stun arms one Hit; `landHit` uses it up (`hittable` until then);
- *   - a landed Hit cuts the stun to HIT_STUN seconds (plus the Hit's `hold`);
- *   - Ability stuns ('decoy', 'amass', 'discharge') land at most once per
- *     ABILITY_RULES.bossStunInterval seconds per boss (`canStun`); crashes, indigestion, Spiky Dash
- *     and Perk stuns don't count and aren't limited;
- *   - every accepted boss stun emits `bossStunned` with its cause and seconds.
- * A Hazard reacts to a stun through its `onStunned(cause, seconds)` hook (a boss hides its charge
- * lane and drops its charge); the stun itself is only `stunnedFor`.
- */
 import type { EventBus, GameEvents } from '../core/events';
 import { ABILITY_RULES } from '../data/abilities';
 import type { Hazard } from './index';

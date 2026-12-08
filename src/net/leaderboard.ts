@@ -154,7 +154,6 @@ export function createLeaderboardClient(opts: LeaderboardClientOptions = {}) {
     try {
       storage?.setItem(key, JSON.stringify(entries));
     } catch {
-      /* storage full or blocked: keep going without persistence */
     }
   }
 
@@ -170,7 +169,6 @@ export function createLeaderboardClient(opts: LeaderboardClientOptions = {}) {
       .map(({ loadout, ...e }) => ({ ...e, ...localLoadout({ character: e.character, loadout }), difficulty: isDifficultyId(e.difficulty) ? e.difficulty : DEFAULT_DIFFICULTY, verified: false }));
   }
 
-  /** Keeps the top LOCAL_KEEP of each Area. */
   function writeLocalAreas(entries: AreaLeaderboardEntry[]): void {
     const kept = new Map<string, number>();
     writeList(
@@ -204,7 +202,6 @@ export function createLeaderboardClient(opts: LeaderboardClientOptions = {}) {
     try {
       storage?.setItem(LOCAL_KEY, JSON.stringify(entries.slice(0, LOCAL_KEEP)));
     } catch {
-      /* storage full or blocked: keep going without persistence */
     }
   }
 
@@ -307,7 +304,6 @@ export function createLeaderboardClient(opts: LeaderboardClientOptions = {}) {
       try {
         storage?.setItem(NAME_KEY, cleanName(name).name);
       } catch {
-        /* ignore */
       }
     },
   };
@@ -360,7 +356,6 @@ export function areaSubmission(
   };
 }
 
-/** Default client for the game (uses fetch + localStorage). */
 export const leaderboard = createLeaderboardClient();
 export const getTop = leaderboard.getTop;
 export const submitScore = leaderboard.submitScore;

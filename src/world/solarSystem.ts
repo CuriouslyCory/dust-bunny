@@ -1,29 +1,3 @@
-/**
- * The Solar System (Act 7), in Solar System units (1 = 0.01 AU, `AREAS.solar_system.unit`): the
- * ecliptic seen from above, a flat disc round the Sun at the centre of the map. Pure data, same
- * shape as a house floor (HouseLayout); the map does not wrap. The exit (`layout.exit`) is the
- * heliopause: a gate on the map's north bound, north-east of the Sun (the way Voyager 1 went), that
- * opens onto the Galaxy once the Sun is absorbed (barred by an obstacle until then).
- *
- * Zones are rings by distance from the Sun: `corona` (round the Sun), `inner_orbits` (the rocky
- * planets), `asteroid_belt` (a cluttered ring: the generator scatters `beltRocks` asteroids in it on
- * top of the spawner's Debris, and the Trojans at Jupiter's L4 / L5 points), `outer_orbits` (the
- * giants) and `kuiper_belt` (icy bodies out to the edge). The map's edge is the heliopause: the
- * bounds rect, drawn as the Kuiper belt thinning into interstellar dark (solarTextures.ts); no walls.
- *
- * Planets are drawn at play size, not to scale, on stylised orbits (`orbits`): Mercury, Venus,
- * Earth's (empty: the Globe was Earth; the Bunny arrives on it, south of the Sun, so the Sun is up
- * the screen), Mars, Jupiter, Saturn, Uranus, Neptune. `layout.debrisPlacements` puts each planet
- * on its ring at a seeded angle (Debris that blocks until the Bunny can absorb it; Jupiter is
- * `lockedUntilTier: 17`, src/data/solarDebris.ts), Mars within reach of the spawn (Tier 16: "It eats
- * Mars"), Pluto out in the Kuiper belt, and Voyager 1 a few units ahead of the spawn, on screen at
- * arrival. `layout.routes` carries the orbit rings (kind 'orbit', closed polylines round the Sun,
- * first point repeated last) for Hazards that ride them (Comets).
- *
- * Size: at the end of the Act (r ≈ 4.5, Tier 17, camera 31 × r) the view reaches ≈120 units, a
- * third of the map; at arrival (0.85) ≈21, so Voyager 1 and Earth's ring are in view and the Sun
- * (50 units north) is not.
- */
 import { rect, rectContains } from '../core/math';
 import { Rng } from '../core/rng';
 import type { DebrisPlacement, ExitDoor, FloorMaterialId, HouseLayout, MapRoute, Obstacle, SolarZoneType } from './types';
@@ -133,7 +107,6 @@ export function generateSolarSystem(seed: number | string): HouseLayout {
   const spawn = { x: cx, z: cz + S.earthOrbit, roomId: 'inner_orbits' };
   spawn.roomId = rooms.find((r) => rectContains(r.rect, spawn.x, spawn.z))!.id;
 
-  // ── Placements ──
   const prng = root.fork('solar:placements');
   const debrisPlacements: DebrisPlacement[] = [];
   const placed: Array<{ x: number; z: number; r: number }> = [];
@@ -205,7 +178,6 @@ export function generateSolarSystem(seed: number | string): HouseLayout {
     }
   }
 
-  // ── Orbit rings: closed polylines round the Sun ──
   const routes: MapRoute[] = S.orbits.map((r, i) => {
     const points = [];
     for (let k = 0; k <= S.ringSegments; k++) {
@@ -215,7 +187,6 @@ export function generateSolarSystem(seed: number | string): HouseLayout {
     return { id: `orbit${i}`, kind: 'orbit', points, width: S.laneWidth };
   });
 
-  // ── The exit: the heliopause, a strip of the north bound north-east of the Sun ──
   const exit: ExitDoor = (() => {
     const erng = root.fork('solar:exit');
     const ex = Math.round(cx + erng.range(S.exitEast[0], S.exitEast[1]));

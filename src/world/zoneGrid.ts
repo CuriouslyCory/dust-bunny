@@ -1,8 +1,3 @@
-/**
- * Zones painted on a 1-unit grid by feature (a town, a river reach, a mountain belt), merged back
- * into rects: the Region and the Continent paint their maps with it so the zones tile the map
- * without overlapping. Pure data.
- */
 import { rect, type Rect } from '../core/math';
 import type { FloorMaterialId, Room, RoomType } from './types';
 

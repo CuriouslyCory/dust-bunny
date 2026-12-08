@@ -1,4 +1,3 @@
-/** Starting Bunny archetypes (Characters). Lint is the default. See docs/design.md "Characters". */
 import type { BunnyStatValues, StatKey } from '../entities/stats';
 import type { AbilityId } from './abilities';
 

@@ -6,7 +6,6 @@
   --story-amber: #f6b860;
 }
 
-/* ── Intro and chapter screens ───────────────────────────── */
 .screen-intro,
 .screen-chapter {
   pointer-events: auto;
@@ -143,7 +142,6 @@
   font-size: clamp(18px, 2.8vw, 26px);
 }
 
-/* ── HUD banner caption ──────────────────────────────────── */
 .hud-banner-caption {
   margin-top: 10px;
   max-width: min(560px, 88vw);

@@ -1,4 +1,3 @@
-/** This Area's own Hazard behaviour. The contract every Area keeps (units, sizes, spawn tables, director, boss arrival) is checked over AREA_ORDER in areaContract.test.ts. */
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../core/events';
 import { rect } from '../core/math';
@@ -13,7 +12,6 @@ import { type RoboVac9000 } from './robovac';
 import type { SprayBottle } from './sprayBottle';
 import type { UprightVacuum } from './uprightVacuum';
 
-/** A Run in the Region (placeholder field, 200 × 150 units of 10 m); the Bunny starts at r ≈ 0.9 units. */
 const makeRun = (seed = 'region-hazards') => {
   const events = new EventBus();
   const run = new Run(events, { seed, characterId: 'lint', area: 'region' });

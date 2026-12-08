@@ -26,9 +26,7 @@ SCALE_NOTE = "Continent scale: 1 unit = 100 m, load at scale 0.01."
 TAU = 2 * math.pi
 
 
-# --------------------------------------------------------------------------
 # Shared helpers
-# --------------------------------------------------------------------------
 
 def _wave(x, y, s=0.0):
     """Smooth deterministic pseudo-noise in about [-1, 1]."""
@@ -149,9 +147,7 @@ def _polar_rows(spec, segs, outline, jitter=None):
     return rows
 
 
-# --------------------------------------------------------------------------
 # Hazards (weather: the planet has run out of machines)
-# --------------------------------------------------------------------------
 
 def tornado():
     H = 400.0
@@ -662,9 +658,7 @@ def ice_sheet():
     return m
 
 
-# --------------------------------------------------------------------------
 # Debris props (absorbable)
-# --------------------------------------------------------------------------
 
 def iceberg():
     m = Model("iceberg",

@@ -1,23 +1,3 @@
-/**
- * The Universe (Act 9), in Universe units (1 = 10 Mly, `AREAS.universe.unit`): the cosmic web seen
- * from outside, flat. Pure data, same shape as a house floor (HouseLayout); the map does not wrap
- * and has no exit (the last Area: the Expansion's collapse wins the Run).
- *
- * The web is the edges of a Voronoi diagram (`universeWeb`): seeded void centres (dart-thrown at
- * irregular spacing round `voidGap`, also `voidReach` past the map so the web runs off its edge)
- * are the voids; the corners where three voids meet are the nodes (`superclusters`, radius by how
- * heavy their filaments are) and the borders between two voids are straight `filaments` joining
- * them (half-width by a seeded strength, `filamentWidth`); `sheets` lie within `sheetWidth` of a
- * filament's edge and everything else is `voids`. Zones are painted on a coarse grid (`cell` units
- * per cell, merged into rects). The map's edge is the bounds; no walls, obstacles or exit.
- * `layout.routes` carries the filaments that lie wholly on the map (kind 'filament', open
- * two-point polylines, node to node) for Hazards that ride them.
- *
- * The Bunny arrives on a filament near the middle of the map (`universeCentre`), `spawnFromNode`
- * units along it from a node, preferring a node up the screen (north). `layout.debrisPlacements`:
- * the Great Attractor (a one-off with its own narrator line) on that node, too big to absorb until
- * about Tier 21, and a sock a few units from the spawn, in the first screen.
- */
 import { rect, rectContains } from '../core/math';
 import { Rng } from '../core/rng';
 import type { DebrisPlacement, FloorMaterialId, HouseLayout, MapRoute, UniverseZoneType } from './types';
@@ -119,7 +99,6 @@ export function universeWeb(seed: number | string): UniverseWeb {
   const U = UNIVERSE;
   const rng = root.fork('universe:web');
   const R = U.voidReach;
-  // ── Void centres ──
   const voids: Array<{ x: number; z: number; r: number }> = [];
   for (let tries = 0; tries < 4000; tries++) {
     const x = rng.range(-R, U.width + R);

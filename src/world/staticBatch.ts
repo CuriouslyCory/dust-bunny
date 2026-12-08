@@ -1,13 +1,3 @@
-/**
- * Static batch: merges walls and furniture (any number of meshes and colours) into one mesh with
- * one material, so the whole house costs one draw call plus one per shadow pass.
- *
- * Per-vertex data replaces per-material state: `color` (base colour), `rm` (roughness,
- * metalness) and `fadeId` (which source object the vertex came from). A small R8 texture holds
- * one visibility flag per source object; hidden objects are discarded in both the colour and
- * the shadow pass. HouseView hides an object here while it shows the original (unbatched)
- * object with real transparency for the occlusion fade.
- */
 import {
   DataTexture,
   Matrix4,

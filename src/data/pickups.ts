@@ -1,5 +1,3 @@
-/** Pickup tuning (temporary floor power-ups). Effects live in src/pickups/pickups.ts. */
-
 export interface PickupData {
   id: string;
   name: string;

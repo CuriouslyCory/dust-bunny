@@ -121,9 +121,7 @@ def U(key):
     return mat(key, color, rough, metal, emit, strength)
 
 
-# --------------------------------------------------------------------------
 # Shared helpers
-# --------------------------------------------------------------------------
 
 def _settle(m):
     """Shift every part (and its pivot) so the model's lowest point sits on
@@ -274,9 +272,7 @@ def _galaxies_along(p, pts, rnd, count, rmin, rmax, spread):
                          rnd.uniform(-12, 12))
 
 
-# --------------------------------------------------------------------------
 # Hazards
-# --------------------------------------------------------------------------
 
 def quasar():
     R, C = 26.0, 96.0
@@ -652,9 +648,7 @@ def the_expansion():
     return m
 
 
-# --------------------------------------------------------------------------
 # Debris props
-# --------------------------------------------------------------------------
 
 def spiral_galaxy():
     m = Model("spiral_galaxy", f"{PROP_NOTE} A face-on spiral galaxy lying "

@@ -1,18 +1,8 @@
-/**
- * Service worker: makes the game playable offline after one online visit. Built into dist/sw.js
- * by the `serviceWorker` plugin in vite.config.ts, which defines the precache list and its version
- * (a hash of the precached files). Routing rules live in ./rules.ts.
- *
- * A new deploy means a new sw.js; the new worker precaches the build, takes over at once
- * (skipWaiting + clients.claim) and deletes the older precaches. Page loads go to the network
- * first, so an online launch always runs the deployed build even before the new worker is ready.
- */
 import { FONT_CACHE, PRECACHE_PREFIX, fallbackPage, installCacheMode, isDebugUrl, routeFor } from './rules';
 
 declare const __SW_PRECACHE__: string[];
 declare const __SW_VERSION__: string;
 
-// Minimal worker types: the project's lib is DOM, which lacks them (and conflicts with WebWorker).
 interface ExtendableEvent extends Event {
   waitUntil(promise: Promise<unknown>): void;
 }
@@ -59,8 +49,6 @@ sw.addEventListener('fetch', (event) => {
   if (route === 'bypass') return;
   event.respondWith(
     (async () => {
-      // A ?debug page (src/pwa/register.ts unregisters the worker, but it stays in control of a page
-      // it loaded) gets everything from the network, so debugging never runs cached code.
       if (await fromDebugPage(event.clientId)) return fetch(request);
       return respond(route, request, url);
     })(),
@@ -101,12 +89,10 @@ async function networkFirst(request: Request, fallback: string): Promise<Respons
   }
 }
 
-/** Network first (the browser's HTTP cache keeps it cheap), storing each copy for offline launches. */
 async function font(request: Request): Promise<Response> {
   const cache = await caches.open(FONT_CACHE);
   try {
     const response = await fetch(request);
-    // Opaque responses (the no-cors stylesheet) report status 0 but are cacheable.
     if (response.ok || response.type === 'opaque') await cache.put(request, response.clone());
     return response;
   } catch (err) {

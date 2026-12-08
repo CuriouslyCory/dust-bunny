@@ -1,19 +1,3 @@
-/**
- * Cloud save contract shared by the client (`src/meta/cloudSave.ts`) and `api/progress.ts`:
- * the part of the meta save that follows a signed-in player between devices (Fluff wallet,
- * Upgrade levels, each Character's Hoard of Keepsakes and bosses beaten, each Character's
- * remembered Loadout, lifetime stats). Settings, last Character and Difficulty stay per device.
- * Pure and dependency-free (see the note in `./score.ts`).
- *
- * Which copy wins: the one with more lifetime Fluff earned (`stats.totalFluffEarned` only ever
- * grows), then more Runs; on a tie the server copy wins on download and the upload wins on the
- * server (so spending Fluff, which changes neither counter, still syncs). Felting and shedding
- * Keepsakes change neither counter either: they sync like spending, and so does tucking in a
- * Loadout.
- *
- * `universes` (Universe victories) never goes down: both sides keep the larger of the two copies
- * (`mergeUniverses`), whichever copy wins otherwise.
- */
 import { KEEPSAKE_STACK_MAX, keepsakeTypesForCharacter, parseLoadout, parseSharedHoardKey, sharedHoardKey, type SharedKeepsakeRef } from './keepsakes.js';
 import { sameCreditedRuns, validateCreditedRuns } from './runCredit.js';
 import { SCORE_TIER_MIN_RADII } from './score.js';
@@ -24,7 +8,6 @@ export interface ProgressStats {
   bestRadius: number;
   bestTier: number;
   totalFluffEarned: number;
-  /** Keepsakes credited from boss kills (missing on older bundles: 0). */
   keepsakesEarned: number;
 }
 
@@ -36,23 +19,12 @@ export interface ProgressCharacter {
 
 export interface Progress {
   fluff: number;
-  /** Upgrade id → owned level (levels ≥ 1 only). */
   upgrades: Record<string, number>;
   /** Character id → Hoard and bosses beaten (Characters with neither are left out). */
   characters: Record<string, ProgressCharacter>;
-  /**
-   * Character id → the Loadout last tucked in (Characters with an empty one are left out). Missing
-   * (a bundle or stored row from before Loadouts synced) means unknown: the other copy's are kept.
-   */
   loadouts?: Record<string, SharedKeepsakeRef[]>;
   stats: ProgressStats;
-  /** Universe victories (missing on older bundles: 0, and the stored count is kept). */
   universes: number;
-  /**
-   * The newest Run keys whose credit this copy holds (docs/adr/0003; at most `CREDITED_RUNS_MAX`).
-   * It travels with the Fluff it accounts for, so whichever copy wins a merge keeps the right set.
-   * Missing (a bundle or stored row from before the ledger) means unknown: the other copy's is kept.
-   */
   creditedRuns?: string[];
 }
 
@@ -78,11 +50,6 @@ const isCount = (v: unknown, max: number): v is number => typeof v === 'number' 
 
 type Fail = { ok: false; field: string; message: string };
 
-/**
- * Validates the `characters` field. Missing (an older bundle) reads as `{}`; callers that must
- * tell the two apart (api/progress.ts keeps the stored Hoards) check the raw body. Hoard keys
- * from before rarities are converted (see `parseSharedHoardKey`).
- */
 export function validateCharacters(raw: unknown): { ok: true; value: Record<string, ProgressCharacter> } | Fail {
   const fail = (field: string, message: string): Fail => ({ ok: false, field, message });
   if (raw === undefined) return { ok: true, value: {} };
@@ -96,7 +63,6 @@ export function validateCharacters(raw: unknown): { ok: true; value: Record<stri
       const ref = parseSharedHoardKey(id, key);
       if (!ref) return fail(`characters.${id}.hoard`, `Invalid Keepsake "${key.slice(0, 40)}".`);
       if (!isCount(n, KEEPSAKE_STACK_MAX)) return fail(`characters.${id}.hoard`, `Invalid count for "${key}".`);
-      // Keys from before rarities ("arc:6") become "arc:epic"; two old grades can share a rarity.
       const k = sharedHoardKey(ref);
       if (n > 0) hoard[k] = Math.min(KEEPSAKE_STACK_MAX, (hoard[k] ?? 0) + n);
     }
@@ -111,11 +77,6 @@ export function validateCharacters(raw: unknown): { ok: true; value: Record<stri
   return { ok: true, value: out };
 }
 
-/**
- * Validates the `loadouts` field: each Character's 0–2 own Keepsakes (`parseLoadout`; empty ones
- * are dropped). Missing stays undefined. The Hoard isn't checked: clients repair a Loadout against
- * it when they adopt one.
- */
 export function validateLoadouts(raw: unknown): { ok: true; value: Record<string, SharedKeepsakeRef[]> | undefined } | Fail {
   if (raw === undefined) return { ok: true, value: undefined };
   if (!isObj(raw)) return { ok: false, field: 'loadouts', message: 'loadouts must be an object.' };
@@ -129,7 +90,6 @@ export function validateLoadouts(raw: unknown): { ok: true; value: Record<string
   return { ok: true, value: out };
 }
 
-/** Validates an untrusted progress body (also used to read rows back from the database). */
 export function validateProgress(body: unknown): ProgressValidation {
   const fail = (field: string, message: string): ProgressValidation => ({ ok: false, field, message });
   if (!isObj(body)) return fail('body', 'Expected a JSON object.');
@@ -176,17 +136,14 @@ export function validateProgress(body: unknown): ProgressValidation {
   return { ok: true, value };
 }
 
-/** Positive when `a` holds more progress than `b`, 0 on a tie. */
 export function compareProgress(a: Progress, b: Progress): number {
   return a.stats.totalFluffEarned - b.stats.totalFluffEarned || a.stats.runs - b.stats.runs;
 }
 
-/** The Universes count after merging two copies: it only ever goes up. */
 export function mergeUniverses(a: number | undefined, b: number | undefined): number {
   return Math.max(a ?? 0, b ?? 0);
 }
 
-/** True when the progress is a fresh, never-played save. */
 export function isEmptyProgress(p: Progress): boolean {
   return (
     p.fluff === 0 &&

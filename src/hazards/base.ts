@@ -1,10 +1,3 @@
-/**
- * BaseHazard: shared plumbing for the Hazard implementations.
- *
- * `object3d` is a Group at the world origin (the manager parents it under run.entityRoot);
- * `body` holds the model at (x, z) with yaw `yaw`; decals are added in world coordinates.
- * A green ring under the Hazard shows when it is small enough to absorb.
- */
 import { Group, type Object3D } from 'three';
 import { DIRECTOR, tierValue, type PerTier } from '../data/hazards';
 import { tierProgress } from '../data/tiers';

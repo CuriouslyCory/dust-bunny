@@ -1,22 +1,3 @@
-/**
- * Seeded region generator (the area after the city): several towns, the motorways between them,
- * patchwork farmland, a river, woods and a landfill, seen from a few kilometres up. Pure data, same
- * shape as a house floor (HouseLayout). World units are the Region's: 1 unit = 10 m
- * (`AREAS.region.unit`), so the Bunny arrives at ≈0.65–0.9 units and leaves at ≈4.5.
- *
- * Layout: zones are painted on a 1-unit grid (farmland underneath, then woods, the landfill, towns,
- * the river and the motorways on top) and merged back into rects, so they tile the map without
- * overlapping. The main motorway (M1) crosses the map west to east; the Bunny rolls in on it at
- * the west edge, where the road from the City arrives. A second motorway (H1) crosses north to
- * south through the big city at the junction, a spur (H2) runs north from M1 and another (H3) east
- * from H1 past the landfill in the south-east. The river runs north to south west of the city in
- * six straight reaches (zones `river0`…`river5`, in course order; M1 bridges it between `river2`
- * and `river3`). Permanent obstacles (city centres, hills, ridges) keep `obstacleGap` clear of each
- * other and of the edge, so a Bunny of any Region size can roll around them. Every motorway leaves
- * the map through a closed roadblock in the wooded ridge around the edge and carries on out of
- * bounds (render-only markings). M1's west end is the Region's exit (`layout.exit`): barred until
- * the Incinerator is absorbed, then the way west out to the Continent.
- */
 import type { Rect } from '../core/math';
 import { expandRect, rect, rectContains } from '../core/math';
 import { Rng } from '../core/rng';
@@ -95,7 +76,6 @@ export function generateRegion(seed: string | number): HouseLayout {
   const G = R.obstacleGap;
   const grid = new ZoneGrid<RegionZoneType>(W, D, 'farmland', FLOORS);
 
-  // ── Motorways (painted last) ──
   const mainZ = Math.round(rng.range(68, 82));
   const h1X = Math.round(rng.range(112, 126));
   const h2X = Math.round(rng.range(42, 54));
@@ -161,7 +141,6 @@ export function generateRegion(seed: string | number): HouseLayout {
   }
   const landfill = rect(rng.int(150, 158), h3Z + hw + rng.int(3, 5), rng.int(186, 192), rng.int(141, 145));
 
-  // ── Paint: woods, landfill, towns, river, motorways (later wins) ──
   const woods = (name: string, ...rs: Rect[]) => {
     const f = grid.feature(name, 'woods');
     for (const r of rs) grid.fill(f, r);
@@ -191,7 +170,6 @@ export function generateRegion(seed: string | number): HouseLayout {
   const rooms = grid.rooms();
   const spawn = { x: 8, z: mainZ, roomId: 'm1' };
 
-  // ── Edge: wooded ridge with a closed roadblock where each motorway leaves the map; M1 west is the exit ──
   const T = R.wallThickness;
   const gapsW: Array<[number, number]> = [[north, south]];
   const gapsE: Array<[number, number]> = [[north, south], [h3Z - hw, h3Z + hw]];
